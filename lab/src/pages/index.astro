@@ -34,6 +34,55 @@ const entries = designs.map((design) => ({
 >
   <Fragment slot="head">
     <Font family="Hanken Grotesk" src={hanken} weight="100 900" preload fallback={{ local: 'Arial', sizeAdjust: '98%' }} />
+    <script is:inline>
+      /* Scroll progress for the opening lockup. The stylesheet already shows that lockup at
+         --migrate: 0. This only moves it. Progress is 0 whenever scrollY is 0, including the
+         first run and a back-forward restore. Nothing is written unless motion is allowed. */
+      (function () {
+        var root = document.documentElement;
+        function clear() {
+          root.style.removeProperty('--migrate');
+          root.style.removeProperty('--arrive');
+          delete root.dataset.labIn;
+        }
+        function apply() {
+          if (!root.classList.contains('motion-ok')) {
+            clear();
+            return;
+          }
+          var y = window.scrollY || 0;
+          if (y <= 0) {
+            clear();
+            return;
+          }
+          var svh = root.clientHeight || window.innerHeight || 1;
+          var trip = svh * 0.28;
+          var span = svh * 0.08;
+          var t = Math.min(y / trip, 1);
+          /* Same shape as the old scroll keyframes: most of the trip is early. */
+          var migrate = t < 0.5 ? (0.94 * t) / 0.5 : 0.94 + (0.06 * (t - 0.5)) / 0.5;
+          var arrive = y <= trip ? 0 : Math.min((y - trip) / span, 1);
+          root.style.setProperty('--migrate', String(Math.round(migrate * 10000) / 10000));
+          root.style.setProperty('--arrive', String(Math.round(arrive * 10000) / 10000));
+          if (arrive > 0) root.dataset.labIn = '';
+          else delete root.dataset.labIn;
+        }
+        apply();
+        addEventListener('scroll', apply, { passive: true });
+        addEventListener('pageshow', function () {
+          apply();
+          requestAnimationFrame(apply);
+        });
+        addEventListener('resize', apply);
+        addEventListener('load', function () {
+          apply();
+          requestAnimationFrame(apply);
+        });
+        if (typeof MutationObserver === 'function') {
+          new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['class'] });
+        }
+      })();
+    </script>
   </Fragment>
 
   <div class="shell">
@@ -160,11 +209,22 @@ const entries = designs.map((design) => ({
     --wm-cap: 0.68rem;
   }
 
-  /* 1 is the settled header. Scroll animation eases it from 0 only while motion is allowed. */
+  /* 0 is the opening lockup. It is the real value at scroll 0, not a keyframe. The settled
+     header is the layout without these variables: reduced motion and no script never read them.
+     A scroll listener on the document writes --migrate and --arrive from scrollY. */
   @property --migrate {
     syntax: '<number>';
     inherits: true;
-    initial-value: 1;
+    initial-value: 0;
+  }
+  @property --arrive {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+  html.motion-ok {
+    --migrate: 0;
+    --arrive: 0;
   }
   /* Lengths computed against the page, then inherited into the bar as pixels.
      The bar is its own container, so an unregistered 100cqi would mean a different width there. */
@@ -211,11 +271,11 @@ const entries = designs.map((design) => ({
 </style>
 
 <style>
-  /* Settled page: titles sit in the sticky bar (wordmark left, Design lab right) and the
-     delta is in normal flow so it can scroll away. With motion, scroll drives the same
-     handoff as the Distributary intro: a large centred delta, ALLUVIAL over STRATEGY
-     under it, then the wordmark travels to this bar. Design lab fades in at the right
-     as the wordmark arrives. */
+  /* Settled page, and the page with motion off or no script: wordmark left, Design lab
+     right, delta in normal flow so it can scroll away. With motion, the same handoff as
+     the Distributary intro is the layout at scroll 0: a large centred delta, ALLUVIAL
+     wide under it, STRATEGY smaller and centred under that. Scroll carries the wordmark
+     to this bar. Design lab appears at the right only once the wordmark has arrived. */
   .shell {
     /* The opening mark matches the kit's delta figure: full nav from 30rem, otherwise
        the narrow figure. Floor, ratio, and 56svh cap are the same numbers as .delta-nav. */
@@ -507,61 +567,40 @@ const entries = designs.map((design) => ({
     }
   }
 
-  /* Scroll moves --migrate from 0 (wordmark in the lockup) to 1 (wordmark in the corner).
-     Without this support, or without motion-ok, --migrate stays 1 and the settled page shows.
-     The delta sits in the opening screen and scrolls away with the page. */
-  @supports (animation-timeline: scroll()) {
-    @keyframes lab-migrate {
-      from {
-        --migrate: 0;
-      }
-      /* Most of the trip happens early, so the wordmark is in the corner while the delta is still in the opening screen. */
-      50% {
-        --migrate: 0.94;
-      }
-      to {
-        --migrate: 1;
-      }
-    }
-    @keyframes lab-arrive {
-      from {
-        opacity: 0;
-        translate: 0 0.4rem;
-      }
-    }
-    html.motion-ok .shell {
-      animation: lab-migrate linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0svh 28svh;
-    }
-    html.motion-ok .runway {
-      height: 100svh;
-      margin-top: calc(-1 * var(--header-h));
-      padding-top: var(--mark-top);
-      padding-bottom: 0;
-      box-sizing: border-box;
-    }
-    html.motion-ok .mark {
-      --delta-stroke: 2.6;
-      width: var(--mark);
-    }
-    html.motion-ok .brand :global(.wordmark__a),
-    html.motion-ok .brand :global(.wordmark__s) {
-      transform-origin: 0 0;
-    }
-    html.motion-ok .brand :global(.wordmark__a) {
-      translate: calc(var(--a-dx) * (1 - var(--migrate))) calc(var(--a-dy) * (1 - var(--migrate)));
-      scale: calc(1 + (var(--a-scale) - 1) * (1 - var(--migrate)));
-    }
-    html.motion-ok .brand :global(.wordmark__s) {
-      translate: calc(var(--s-dx) * (1 - var(--migrate))) calc(var(--s-dy) * (1 - var(--migrate)));
-      scale: calc(1 + (var(--s-scale) - 1) * (1 - var(--migrate)));
-    }
-    /* Design lab stays in the upper-right. It appears as the wordmark reaches that corner. */
-    html.motion-ok .lab {
-      animation: lab-arrive linear both;
-      animation-timeline: scroll(root);
-      animation-range: 28svh 36svh;
-    }
+  /* Opening lockup, while motion is allowed. These are ordinary declarations, so scroll 0
+     paints them even when a scroll timeline would not. The delta is in the flow of the page
+     and scrolls away. The wordmark travels to the sticky bar. Design lab stays hidden until
+     that trip is over (data-lab-in), including when the script has not written a progress yet. */
+  html.motion-ok .runway {
+    height: 100svh;
+    margin-top: calc(-1 * var(--header-h));
+    padding-top: var(--mark-top);
+    padding-bottom: 0;
+    box-sizing: border-box;
+  }
+  html.motion-ok .mark {
+    --delta-stroke: 2.6;
+    width: var(--mark);
+  }
+  html.motion-ok .brand :global(.wordmark__a),
+  html.motion-ok .brand :global(.wordmark__s) {
+    transform-origin: 0 0;
+  }
+  html.motion-ok .brand :global(.wordmark__a) {
+    translate: calc(var(--a-dx) * (1 - var(--migrate))) calc(var(--a-dy) * (1 - var(--migrate)));
+    scale: calc(1 + (var(--a-scale) - 1) * (1 - var(--migrate)));
+  }
+  html.motion-ok .brand :global(.wordmark__s) {
+    translate: calc(var(--s-dx) * (1 - var(--migrate))) calc(var(--s-dy) * (1 - var(--migrate)));
+    scale: calc(1 + (var(--s-scale) - 1) * (1 - var(--migrate)));
+  }
+  html.motion-ok .lab {
+    visibility: hidden;
+    opacity: 0;
+  }
+  html.motion-ok[data-lab-in] .lab {
+    visibility: visible;
+    opacity: var(--arrive);
+    translate: 0 calc(0.4rem * (1 - var(--arrive)));
   }
 </style>
