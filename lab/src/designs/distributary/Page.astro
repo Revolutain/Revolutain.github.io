@@ -1,0 +1,307 @@
+---
+// Distributary: the stem of the mark keeps going. Below the opening screen it becomes a spine
+// that runs the length of the page; each section branches from it, alternating banks, and the
+// line fills as the page is read. It ends where a river does: in deep water, at a small delta.
+import figtree from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import fraunces from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+import DeltaMark from '../../brand/DeltaMark.astro';
+import Wordmark from '../../brand/Wordmark.astro';
+import { approach, build, contact, diagnose, footer, hero, meta, partners, sustain, train } from '../../content/site';
+import BaseLayout from '../../kit/BaseLayout.astro';
+import ContactForm from '../../kit/ContactForm.astro';
+import DeltaNav from '../../kit/DeltaNav.astro';
+import Font from '../../kit/Font.astro';
+import FooterBasics from '../../kit/FooterBasics.astro';
+import SiteHeader from '../../kit/SiteHeader.astro';
+import { designBySlug, designs } from '../registry';
+import './style.css';
+
+const design = designBySlug('distributary');
+const branch = 'M1 0C1 38 63 30 63 71';
+---
+
+<BaseLayout slug={design.slug} title={meta.title} description={meta.description} themeColor={design.themeColor}>
+  <Fragment slot="head">
+    <Font family="Fraunces" src={fraunces} weight="100 900" preload fallback={{ local: 'Georgia', sizeAdjust: '101%' }} />
+    <Font family="Figtree" src={figtree} weight="300 900" preload fallback={{ local: 'Arial', sizeAdjust: '99%' }} />
+  </Fragment>
+
+  <SiteHeader />
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <canvas class="hero__field" aria-hidden="true" data-flow></canvas>
+      <DeltaNav />
+      <div class="hero__copy" data-intro="late">
+        <ul class="hero__status" role="list">
+          {hero.status.map((item) => <li>{item}</li>)}
+        </ul>
+        <h1 id="hero-title">
+          <span>{hero.titleLines[0]}</span>
+          <span class="accent">{hero.titleLines[1]}</span>
+        </h1>
+        <p class="hero__lead">{hero.lead}</p>
+        <div class="hero__actions">
+          <a class="button" href={hero.primaryAction.href}>{hero.primaryAction.label}</a>
+          <a class="text-link" href={hero.secondaryAction.href}>{hero.secondaryAction.label}</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="course" data-intro="late">
+      <div class="spine" aria-hidden="true"><span class="spine__line"></span></div>
+
+      <section class="reach" id="diagnose" aria-labelledby="diagnose-title">
+        <svg class="reach__branch" viewBox="0 0 64 72" aria-hidden="true" focusable="false"><path d={branch} pathLength="1"></path></svg>
+        <header class="reach__head">
+          <p class="reach__n" aria-hidden="true">01</p>
+          <p class="eyebrow">{diagnose.eyebrow}</p>
+          <h2 id="diagnose-title">{diagnose.title}</h2>
+          <dl class="facts">
+            {
+              diagnose.facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </header>
+        <div class="reach__body">
+          <p class="lead">{diagnose.lead}</p>
+          <h3>{diagnose.service}</h3>
+          <div class="pair">
+            <div>
+              <h4>{diagnose.whatWeDo.heading}</h4>
+              <ul class="ticks" role="list">
+                {diagnose.whatWeDo.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h4>{diagnose.whatYouReceive.heading}</h4>
+              <ul class="ticks" role="list">
+                {diagnose.whatYouReceive.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="reach" id="build" aria-labelledby="build-title">
+        <svg class="reach__branch" viewBox="0 0 64 72" aria-hidden="true" focusable="false"><path d={branch} pathLength="1"></path></svg>
+        <header class="reach__head">
+          <p class="reach__n" aria-hidden="true">02</p>
+          <p class="eyebrow">{build.eyebrow}</p>
+          <h2 id="build-title">{build.title}</h2>
+          <dl class="facts">
+            {
+              build.facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </header>
+        <div class="reach__body">
+          <p class="lead">{build.lead}</p>
+          {
+            build.services.map((service) => (
+              <article class="service">
+                <h3>{service.name}</h3>
+                <p>{service.summary}</p>
+                <ul class="ticks ticks--columns" role="list">
+                  {service.points?.map((point) => <li>{point}</li>)}
+                </ul>
+              </article>
+            ))
+          }
+          <aside class="note" aria-labelledby="principles-title">
+            <h3 id="principles-title">{build.principles.heading}</h3>
+            <p>{build.principles.lead}</p>
+            <ul class="ticks" role="list">
+              {build.principles.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="reach" id="train" aria-labelledby="train-title">
+        <svg class="reach__branch" viewBox="0 0 64 72" aria-hidden="true" focusable="false"><path d={branch} pathLength="1"></path></svg>
+        <header class="reach__head">
+          <p class="reach__n" aria-hidden="true">03</p>
+          <p class="eyebrow">{train.eyebrow}</p>
+          <h2 id="train-title">{train.title}</h2>
+          <p class="reach__sub">{train.heading}</p>
+        </header>
+        <div class="reach__body">
+          <p class="lead">{train.lead}</p>
+          <ol class="formats" role="list">
+            {
+              train.formats.map((format) => (
+                <li>
+                  <h3>{format.name}</h3>
+                  <p class="formats__meta">
+                    <span>{format.length}</span>
+                    <span>{format.audience}</span>
+                  </p>
+                  <p>{format.summary}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <h3 class="subhead">{train.fits.heading}</h3>
+          <dl class="fits">
+            {
+              train.fits.items.map((fit) => (
+                <div>
+                  <dt>{fit.name}</dt>
+                  <dd>{fit.summary}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="aside-action">
+            {train.action.summary}
+            <a class="text-link" href={train.action.href}>{train.action.label}</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="reach" id="sustain" aria-labelledby="sustain-title">
+        <svg class="reach__branch" viewBox="0 0 64 72" aria-hidden="true" focusable="false"><path d={branch} pathLength="1"></path></svg>
+        <header class="reach__head">
+          <p class="reach__n" aria-hidden="true">04</p>
+          <p class="eyebrow">{sustain.eyebrow}</p>
+          <h2 id="sustain-title">{sustain.title}</h2>
+          <dl class="facts">
+            {
+              sustain.facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </header>
+        <div class="reach__body">
+          <p class="lead">{sustain.lead}</p>
+          {
+            sustain.services.map((service) => (
+              <article class="service">
+                <h3>{service.name}</h3>
+                <p>{service.summary}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="reach" id="approach" aria-labelledby="approach-title">
+        <svg class="reach__branch" viewBox="0 0 64 72" aria-hidden="true" focusable="false"><path d={branch} pathLength="1"></path></svg>
+        <header class="reach__head">
+          <p class="reach__n" aria-hidden="true">05</p>
+          <p class="eyebrow">{approach.eyebrow}</p>
+          <h2 id="approach-title">{approach.title}</h2>
+          <p class="reach__sub">{approach.heading}</p>
+        </header>
+        <div class="reach__body">
+          <p class="lead">{approach.lead}</p>
+          <h3 class="subhead">{approach.commitments.heading}</h3>
+          <ol class="commitments" role="list">
+            {
+              approach.commitments.items.map((item) => (
+                <li>
+                  <span class="commitments__n" aria-hidden="true">
+                    {item.n}
+                  </span>
+                  <h4>{item.name}</h4>
+                  <p>{item.summary}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <h3 class="subhead">{approach.terms.heading}</h3>
+          <ul class="ticks" role="list">
+            {approach.terms.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section class="reach" id="partners" aria-labelledby="partners-title">
+        <svg class="reach__branch" viewBox="0 0 64 72" aria-hidden="true" focusable="false"><path d={branch} pathLength="1"></path></svg>
+        <header class="reach__head">
+          <p class="reach__n" aria-hidden="true">06</p>
+          <p class="eyebrow">{partners.eyebrow}</p>
+          <h2 id="partners-title">{partners.title}</h2>
+          <p class="reach__sub">{partners.heading}</p>
+        </header>
+        <div class="reach__body">
+          <p class="lead">{partners.story}</p>
+          <ul class="people" role="list">
+            {
+              partners.people.map((person, i) => (
+                <li class="person" data-disclosure>
+                  <img
+                    src={person.photo.src}
+                    width={person.photo.width}
+                    height={person.photo.height}
+                    alt={person.photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="person__text">
+                    <h3>{person.displayName}</h3>
+                    <p class="person__role">{person.role}</p>
+                    <ul class="person__creds" role="list">
+                      {person.credentials.map((credential) => <li>{credential}</li>)}
+                    </ul>
+                    <button class="person__more" type="button" data-disclosure-button aria-expanded="true" aria-controls={`bio-${i}`}>
+                      <span class="person__more-label">Biography</span>
+                      <span class="visually-hidden"> of {person.name}</span>
+                    </button>
+                  </div>
+                  <div class="disclosure__panel person__bio" id={`bio-${i}`}>
+                    <div class="disclosure__inner">
+                      <p>{person.bio}</p>
+                    </div>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="mouth" id="contact" aria-labelledby="contact-title" data-intro="late">
+      <div class="mouth__mark" aria-hidden="true"><DeltaMark /></div>
+      <div class="mouth__inner">
+        <header class="mouth__head">
+          <p class="reach__n" aria-hidden="true">07</p>
+          <p class="eyebrow">{contact.eyebrow}</p>
+          <h2 id="contact-title">{contact.heading}</h2>
+          <p class="lead">{contact.lead}</p>
+          <p class="mouth__response">{contact.response}</p>
+        </header>
+        <ContactForm />
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" data-intro="late">
+    <Wordmark layout="stacked" />
+    <p class="foot__line">{footer.line}</p>
+    <p class="foot__meta">Design {design.n} of {designs.length} - {design.name}</p>
+    <div class="foot__links">
+      <FooterBasics />
+    </div>
+  </footer>
+</BaseLayout>
+
+<script>
+  import './script.ts';
+</script>

@@ -1,0 +1,17 @@
+---
+// A margin note. Real text, always in the reading order: beside its line when there is a margin,
+// directly under it when there is not. role="note" says what it is without adding a landmark.
+interface Props {
+  /** A short heading for the note, set in small capitals. */
+  label?: string;
+  class?: string;
+}
+
+const { label, class: className } = Astro.props;
+---
+
+<aside class:list={['note', className]} role="note">
+  <span class="visually-hidden">Margin note:</span>
+  {label && <span class="note__label">{label}</span>}
+  <span class="note__text"><slot /></span>
+</aside>

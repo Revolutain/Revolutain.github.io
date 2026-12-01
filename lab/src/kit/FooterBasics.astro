@@ -1,0 +1,24 @@
+---
+// The three things every design's footer must offer: a way back to the index of designs, a way to
+// replay the intro, and a way to pause motion. Each is a 44 px target. Lay them out however the
+// design wants: this renders three siblings with the classes .lab-link, .intro-replay and
+// .motion-toggle and adds no wrapper styling of its own.
+import { footer } from '../content/site';
+
+interface Props {
+  /** Leave the replay link out on a page with no intro. */
+  replay?: boolean;
+}
+
+const { replay = true } = Astro.props;
+---
+
+<a class="lab-link" href="/">{footer.lab}</a>
+{
+  replay && (
+    <a class="intro-replay" href="./?intro=1">
+      {footer.replay}
+    </a>
+  )
+}
+<button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">Pause motion</button>

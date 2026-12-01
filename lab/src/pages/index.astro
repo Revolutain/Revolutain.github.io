@@ -1,0 +1,419 @@
+---
+// The index of the design lab: every design in registry.ts, with its palette, typefaces, what it
+// is trying, and screenshots at desktop and phone size. The screenshots are made by
+// `npm run thumbs` (lab/scripts/capture-thumbs.mjs) into src/assets/thumbs/; a design without
+// screenshots yet shows its mark on its own ground instead.
+import hanken from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import DeltaMark from '../brand/DeltaMark.astro';
+import Wordmark from '../brand/Wordmark.astro';
+import { designs } from '../designs/registry';
+import BaseLayout from '../kit/BaseLayout.astro';
+import Font from '../kit/Font.astro';
+
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/thumbs/*.jpg', { eager: true });
+const shot = (slug: string, kind: 'desktop' | 'phone') => shots[`../assets/thumbs/${slug}-${kind}.jpg`]?.default;
+
+const entries = designs.map((design) => ({
+  design,
+  n: String(design.n).padStart(2, '0'),
+  desktop: shot(design.slug, 'desktop'),
+  phone: shot(design.slug, 'phone'),
+  // The placeholder mark: the light swatch on a dark ground, oxblood on a light one.
+  accent: design.ground === 'dark' ? design.palette[1].hex : (design.palette.find((s) => s.name === 'Oxblood')?.hex ?? design.palette[1].hex),
+}));
+const readyCount = designs.filter((d) => d.ready).length;
+---
+
+<BaseLayout
+  slug="index"
+  title="Alluvial Strategy - design lab"
+  description="Eight single-page designs for Alluvial Strategy, each built on the same words and the same mark."
+  themeColor="#EFEAE3"
+  intro={false}
+>
+  <Fragment slot="head">
+    <Font family="Hanken Grotesk" src={hanken} weight="100 900" preload fallback={{ local: 'Arial', sizeAdjust: '98%' }} />
+  </Fragment>
+
+  <header class="top">
+    <a class="top__brand" href="/"><Wordmark layout="inline" /></a>
+    <p class="top__label">Design lab</p>
+  </header>
+
+  <main id="main">
+    <section class="opening" aria-labelledby="title">
+      <div class="opening__mark" aria-hidden="true"><DeltaMark /></div>
+      <div class="opening__text">
+        <h1 id="title">Eight designs, one practice</h1>
+        <p class="opening__lead">
+          Each design below is a single page built from the same words and the same mark. Each opens the same way: the delta draws,
+          the name moves to the corner, and the seven ends of the delta become the way around the page.
+        </p>
+        <dl class="opening__facts">
+          <div>
+            <dt>Ready to open</dt>
+            <dd>{readyCount} of {designs.length}</dd>
+          </div>
+          <div>
+            <dt>Screens</dt>
+            <dd>Built for phones first, checked from 320 px wide to 2560 px wide</dd>
+          </div>
+          <div>
+            <dt>The intro</dt>
+            <dd>Plays once per visit. The footer of each design has a link to replay it</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <ol class="designs" role="list">
+      {
+        entries.map(({ design, n, desktop, phone, accent }) => (
+          <li>
+            <article class="design" aria-labelledby={`d-${design.slug}`}>
+              <p class="design__n" aria-hidden="true">
+                {n}
+              </p>
+              <div class="design__text">
+                <h2 id={`d-${design.slug}`}>
+                  {design.ready ? (
+                    <a href={`/${design.slug}/`}>{design.name}</a>
+                  ) : (
+                    <span>{design.name}</span>
+                  )}
+                </h2>
+                <p class="design__tagline">{design.tagline}</p>
+                <p class="design__description">{design.description}</p>
+                <dl class="design__facts">
+                  <div>
+                    <dt>Palette</dt>
+                    <dd>
+                      <ul class="swatches" role="list">
+                        {design.palette.map((swatch) => (
+                          <li>
+                            <span class="swatches__chip" style={`background:${swatch.hex}`} />
+                            <span class="swatches__name">{swatch.name}</span>
+                            <span class="swatches__hex">{swatch.hex}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Type</dt>
+                    <dd>{design.typefaces.join(', ')}</dd>
+                  </div>
+                  <div>
+                    <dt>Module</dt>
+                    <dd>{design.module}</dd>
+                  </div>
+                  <div>
+                    <dt>On a phone</dt>
+                    <dd>{design.phone}</dd>
+                  </div>
+                  <div>
+                    <dt>Intro</dt>
+                    <dd>{design.intro}</dd>
+                  </div>
+                </dl>
+                {design.ready ? (
+                  <p class="design__open">
+                    <a href={`/${design.slug}/`}>Open {design.name}</a>
+                  </p>
+                ) : (
+                  <p class="design__pending">In progress</p>
+                )}
+              </div>
+              <div class="design__shots" style={`--shot-ground:${design.themeColor};--shot-accent:${accent}`}>
+                {desktop ? (
+                  <Image
+                    class="shot shot--desktop"
+                    src={desktop}
+                    alt={`${design.name} at desktop size`}
+                    widths={[480, 800, 1200]}
+                    sizes="(min-width: 60rem) 46vw, 92vw"
+                    loading={design.n === 1 ? 'eager' : 'lazy'}
+                  />
+                ) : (
+                  <div class="shot shot--desktop shot--empty" role="img" aria-label={`${design.name}: screenshot to come`}>
+                    <DeltaMark />
+                  </div>
+                )}
+                {phone && (
+                  <Image
+                    class="shot shot--phone"
+                    src={phone}
+                    alt={`${design.name} at phone size`}
+                    widths={[200, 320]}
+                    sizes="(min-width: 60rem) 10vw, 22vw"
+                    loading={design.n === 1 ? 'eager' : 'lazy'}
+                  />
+                )}
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </main>
+
+  <footer class="bottom">
+    <p>Alluvial Strategy is a working name on a design preview. Nothing here is a public site.</p>
+    <p>The earlier RevolutAIn previews are no longer published here.</p>
+  </footer>
+</BaseLayout>
+
+<style is:global>
+  :root {
+    --ground: #efeae3;
+    --ink: #1c1a18;
+    --muted: #5f584f;
+    --line: #cfc7bb;
+    --accent: #6e1f2b;
+    --font-text: 'Hanken Grotesk', 'Hanken Grotesk Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --wm-cap: 0.68rem;
+  }
+</style>
+
+<style>
+  .top,
+  main,
+  .bottom {
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter-left) var(--gutter-right);
+  }
+  .top {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-m);
+    min-height: var(--header-h);
+    padding-top: max(0.25rem, env(safe-area-inset-top, 0px));
+  }
+  .top__brand {
+    /* The wordmark is sized in rem; with enlarged text it gives way to the width of the screen
+       (it is 22.2 cap heights wide), and the label wraps under it. */
+    --wm-cap: min(0.68rem, 100cqi / 22.2);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .top__label,
+  dt,
+  .design__pending {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .opening {
+    display: grid;
+    gap: var(--space-l);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .opening__mark {
+    --delta-stroke: 4;
+    width: min(9rem, 38vw);
+  }
+  h1 {
+    font-size: var(--step-5);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .opening__lead {
+    max-width: 40rem;
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .opening__facts {
+    display: grid;
+    gap: var(--space-s) var(--space-xl);
+    margin-top: var(--space-l);
+  }
+  .opening__facts dd {
+    max-width: 22rem;
+    margin-top: 0.125rem;
+  }
+
+  .design {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m) var(--space-l);
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--line);
+  }
+  .design__n {
+    font-size: var(--step-1);
+    font-weight: 300;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  h2 {
+    font-size: var(--step-4);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 span {
+    color: var(--muted);
+  }
+  .design__tagline {
+    margin-top: var(--space-xs);
+    font-size: var(--step-1);
+    line-height: 1.3;
+    color: var(--accent);
+  }
+  .design__description {
+    max-width: 36rem;
+    margin-top: var(--space-s);
+  }
+  .design__facts {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 36rem;
+    margin-top: var(--space-l);
+  }
+  .design__facts > div {
+    display: grid;
+    gap: 0.125rem;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+  }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.25rem;
+  }
+  .swatches li {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 0.5rem;
+    align-items: center;
+    font-size: var(--step--1);
+  }
+  .swatches__chip {
+    grid-row: span 2;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+  .swatches__name {
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .swatches__hex {
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    color: var(--muted);
+  }
+  .design__open a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    margin-top: var(--space-l);
+    padding: 0 1.5rem;
+    border-radius: 2px;
+    background: var(--accent);
+    color: var(--ground);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .design__pending {
+    margin-top: var(--space-l);
+  }
+
+  .design__shots {
+    position: relative;
+    align-self: start;
+    padding-bottom: 6%;
+  }
+  .shot {
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--shot-ground);
+  }
+  .shot--desktop {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+  .shot--phone {
+    position: absolute;
+    right: 4%;
+    bottom: 0;
+    width: 21%;
+    height: auto;
+    aspect-ratio: 390 / 844;
+    object-fit: cover;
+    object-position: top;
+    box-shadow: 0 0.5rem 1.5rem -0.75rem rgb(28 26 24 / 0.45);
+  }
+  .shot--empty {
+    --delta-color: var(--shot-accent);
+    --delta-stroke: 4;
+    display: grid;
+    place-items: center;
+  }
+  .shot--empty :global(.delta-mark) {
+    width: 30%;
+  }
+
+  .bottom {
+    padding-block: var(--space-xl) max(var(--space-xl), env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+
+  @media (hover: hover) {
+    h2 a:hover {
+      color: var(--accent);
+    }
+    .design__open a {
+      transition: background-color 0.2s ease;
+    }
+    .design__open a:hover {
+      background: #581823;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .opening {
+      grid-template-columns: auto 1fr;
+      column-gap: var(--space-2xl);
+      align-items: start;
+    }
+    .opening__facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 60rem) {
+    .design {
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+    .design__shots {
+      position: sticky;
+      top: var(--space-l);
+    }
+  }
+</style>

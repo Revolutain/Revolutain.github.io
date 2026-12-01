@@ -1,0 +1,41 @@
+---
+// The wordmark as outlines (see wordmark.generated.ts), so it needs no font and stays sharp when
+// the intro scales it. Announced once as "Alluvial Strategy".
+//
+// Styling hooks:
+//   --wm-cap     cap height of ALLUVIAL (default 0.7rem)
+//   --wm-ink     colour of ALLUVIAL (defaults to the design's ink)
+//   --wm-accent  colour of STRATEGY (defaults to the design's accent)
+// layout "inline" sets the two words on one line (header); "stacked" reproduces the logo lockup.
+// With `intro`, the two words are the elements the intro moves from the lockup to the header.
+import { wordmark } from './wordmark.generated';
+
+interface Props {
+  layout?: 'inline' | 'stacked';
+  intro?: boolean;
+  class?: string;
+}
+
+const { layout = 'inline', intro = false, class: className } = Astro.props;
+const words = [
+  { key: 'a', data: wordmark.alluvial },
+  { key: 's', data: wordmark.strategy },
+] as const;
+---
+
+<span class:list={['wordmark', `wordmark--${layout}`, className]} role="img" aria-label="Alluvial Strategy">
+  {
+    words.map(({ key, data }) => (
+      <svg
+        class={`wordmark__word wordmark__${key}`}
+        viewBox={data.viewBox}
+        style={`--wm-ratio:${data.width / (data.height + 4)}`}
+        aria-hidden="true"
+        focusable="false"
+        data-intro-word={intro ? key : undefined}
+      >
+        <path d={data.d} fill="currentColor" />
+      </svg>
+    ))
+  }
+</span>

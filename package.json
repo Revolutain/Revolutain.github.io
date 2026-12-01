@@ -1,13 +1,41 @@
 {
   "name": "alluvium-design-previews",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build:versions": "node scripts/build-versions.mjs",
-    "build": "node scripts/build-versions.mjs && node scripts/build-public.mjs",
-    "deploy": "node scripts/build-versions.mjs && node scripts/build-public.mjs && wrangler deploy",
-    "dev": "node scripts/build-versions.mjs && node scripts/build-public.mjs && wrangler dev"
+    "dev": "astro dev --root lab",
+    "build": "astro build --root lab",
+    "preview": "astro preview --root lab",
+    "check": "astro check --root lab",
+    "test": "astro build --root lab && playwright test --config lab/playwright.config.ts",
+    "thumbs": "astro build --root lab && node lab/scripts/capture-thumbs.mjs && astro build --root lab",
+    "deploy": "astro build --root lab && wrangler deploy",
+    "build:wordmark": "node lab/scripts/build-wordmark.mjs",
+    "build:versions": "node scripts/build-versions.mjs"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource-variable/bodoni-moda": "5.3.0",
+    "@fontsource-variable/eb-garamond": "5.3.0",
+    "@fontsource-variable/figtree": "5.3.0",
+    "@fontsource-variable/fraunces": "5.3.0",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@fontsource-variable/hanken-grotesk": "5.3.0",
+    "@fontsource-variable/instrument-sans": "5.3.0",
+    "@fontsource-variable/newsreader": "5.3.0",
+    "@fontsource-variable/source-serif-4": "5.3.1",
+    "@fontsource/dm-mono": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
+    "@fontsource/marcellus": "5.3.0",
+    "@fontsource/montserrat": "5.3.0",
+    "@playwright/test": "1.65.1",
+    "astro": "7.4.13",
+    "opentype.js": "2.0.0",
+    "typescript": "6.0.3",
     "wrangler": "^4"
   }
 }

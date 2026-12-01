@@ -1,0 +1,39 @@
+---
+// The delta mark as an inline SVG. Decorative by default: where it is the only content of a
+// link or heading, pass a title so it is announced.
+//
+// Styling hooks (set on the mark or any ancestor):
+//   --delta-color   stroke colour (defaults to the design's accent)
+//   --delta-stroke  stroke width in viewBox units; the mark is 440 units wide (default 3)
+// With `draw`, the strands draw themselves during the intro (see kit/kit.css).
+import { VIEW, branches } from './delta';
+
+interface Props {
+  title?: string;
+  draw?: boolean;
+  class?: string;
+}
+
+const { title, draw = false, class: className } = Astro.props;
+---
+
+<svg
+  class:list={['delta-mark', className]}
+  viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+  data-intro-draw={draw ? '' : undefined}
+>
+  {
+    branches.map((b) => (
+      <path
+        class:list={['branch', `branch-${b.index}`, { 'branch-stem': b.isStem }]}
+        d={b.d}
+        pathLength="1"
+        style={`--f-delay:${b.delay};--f-dur:${b.duration}`}
+      />
+    ))
+  }
+</svg>

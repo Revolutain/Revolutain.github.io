@@ -1,5 +1,14 @@
 node_modules/
 .wrangler/
 .dev.vars
-public/
-wrangler.jsonc
+.env
+.env.*
+
+# Output of the earlier preview build (scripts/build-public.mjs). Rooted, so lab/public/ is tracked.
+/public/
+
+# The design lab
+lab/dist/
+lab/.astro/
+lab/test-results/
+lab/playwright-report/

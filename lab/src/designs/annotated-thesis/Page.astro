@@ -1,0 +1,482 @@
+---
+// Annotated Thesis: one serif sentence, then a hairline ledger that someone has gone over in pen.
+//
+// The ledger is rows of equal cells: a stub on the left (number, title), three cells of entries,
+// and a margin on the right. The margin belongs to the pen: notes in mono, each beside the line
+// it annotates, each tied to it by a stroke (an underline, a ring, a brace, a tick). Oxblood is
+// used for the pen, the delta, and the current state, and for nothing else.
+import hanken from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import newsreader from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import dmMono from '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2?url';
+import Wordmark from '../../brand/Wordmark.astro';
+import { approach, build, contact, diagnose, footer, hero, meta, partners, stages, sustain, train } from '../../content/site';
+import BaseLayout from '../../kit/BaseLayout.astro';
+import ContactForm from '../../kit/ContactForm.astro';
+import DeltaNav from '../../kit/DeltaNav.astro';
+import Font from '../../kit/Font.astro';
+import FooterBasics from '../../kit/FooterBasics.astro';
+import SiteHeader from '../../kit/SiteHeader.astro';
+import { designBySlug, designs } from '../registry';
+import Marked from './Marked.astro';
+import Note from './Note.astro';
+import Stroke from './Stroke.astro';
+import './style.css';
+
+const design = designBySlug('annotated-thesis');
+const letters = 'abcdefgh';
+const plates = ['I', 'II', 'III'];
+const [withDiagnostic, withBuild, onItsOwn] = train.fits.items;
+const sustainStage = stages[2];
+---
+
+<BaseLayout slug={design.slug} title={meta.title} description={meta.description} themeColor={design.themeColor} scheme={design.ground}>
+  <Fragment slot="head">
+    <Font family="Newsreader" src={newsreader} weight="200 800" preload fallback={{ local: 'Georgia', sizeAdjust: '93%' }} />
+    <Font family="Hanken Grotesk" src={hanken} weight="100 900" preload fallback={{ local: 'Arial', sizeAdjust: '101%' }} />
+    <Font family="DM Mono" src={dmMono} weight="400" fallback={{ local: 'Courier New', sizeAdjust: '100%' }} />
+  </Fragment>
+
+  <SiteHeader />
+
+  <main id="main">
+    <section class="hero sheet" id="top" aria-labelledby="thesis-title">
+      <DeltaNav />
+      <div class="thesis" data-intro="late" data-line data-annot>
+        <h1 id="thesis-title">
+          <Marked
+            text={hero.lead}
+            marks={[
+              { phrase: 'pay off', stroke: 'underline-a' },
+              { phrase: 'worth building', stroke: 'underline-c' },
+              { phrase: 'who will use it', stroke: 'underline-b' },
+            ]}
+          />
+        </h1>
+        <Note class="note--status">
+          <ul role="list">
+            {
+              hero.status.map((item, i) => (
+                <li>
+                  <Stroke name={i % 2 ? 'tick-b' : 'tick-a'} i={i + 3} />
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </Note>
+        <div class="actions">
+          <a class="button" href={hero.primaryAction.href}>{hero.primaryAction.label}</a>
+          <a class="link" href={hero.secondaryAction.href}>{hero.secondaryAction.label}</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="ledger sheet" data-intro="late">
+      <section class="entry" id="diagnose" aria-labelledby="diagnose-title">
+        <div class="row row--head" data-line data-annot>
+          <header class="stub">
+            <span class="num" aria-hidden="true">01</span>
+            <h2 id="diagnose-title">{diagnose.title}</h2>
+            <span class="eyebrow">{diagnose.eyebrow}</span>
+          </header>
+          <div class="body">
+            <p class="statement"><Marked text={diagnose.lead} marks={[{ phrase: 'the fee is fixed', stroke: 'underline-a' }]} /></p>
+          </div>
+          <Note>{diagnose.credit}</Note>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">1.1</span>
+            <h3>{diagnose.service}</h3>
+          </div>
+          <dl class="body cells">
+            {
+              diagnose.facts.map((fact) => (
+                <div class="cell">
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">1.2</span>
+            <h3>{diagnose.whatWeDo.heading}</h3>
+          </div>
+          <ul class="body lines" role="list">
+            {
+              diagnose.whatWeDo.items.map((item, i) => (
+                <li>
+                  <span class="num" aria-hidden="true">
+                    {letters[i]}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="row" data-line data-annot>
+          <div class="stub">
+            <span class="num" aria-hidden="true">1.3</span>
+            <h3>{diagnose.whatYouReceive.heading}</h3>
+          </div>
+          <ul class="body lines" role="list">
+            {
+              diagnose.whatYouReceive.items.map((item, i) => (
+                <li>
+                  <span class="num" aria-hidden="true">
+                    {letters[i]}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <Stroke name="bracket-a" />
+          <Note label={withDiagnostic.name}>{withDiagnostic.summary}</Note>
+        </div>
+      </section>
+
+      <section class="entry" id="build" aria-labelledby="build-title">
+        <div class="row row--head" data-line>
+          <header class="stub">
+            <span class="num" aria-hidden="true">02</span>
+            <h2 id="build-title">{build.title}</h2>
+            <span class="eyebrow">{build.eyebrow}</span>
+          </header>
+          <div class="body">
+            <p class="statement">{build.lead}</p>
+          </div>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">2.1</span>
+          </div>
+          <dl class="body cells">
+            {
+              build.facts.map((fact) => (
+                <div class="cell">
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="row" data-line data-annot>
+          <div class="stub">
+            <span class="num" aria-hidden="true">2.2</span>
+          </div>
+          <ul class="body cells" role="list">
+            {
+              build.services.map((service) => (
+                <li class="cell service">
+                  <h3>{service.name}</h3>
+                  <p>{service.summary}</p>
+                  <ul class="points" role="list">
+                    {service.points?.map((point) => <li>{point}</li>)}
+                  </ul>
+                </li>
+              ))
+            }
+          </ul>
+          <Stroke name="bracket-a" />
+          <Note label={withBuild.name}>{withBuild.summary}</Note>
+        </div>
+
+        <div class="row" data-line data-annot>
+          <div class="stub">
+            <span class="num" aria-hidden="true">2.3</span>
+            <h3>{build.principles.heading}</h3>
+          </div>
+          <ul class="body lines lines--ticked" role="list">
+            {
+              build.principles.items.map((item, i) => (
+                <li>
+                  <Stroke name={i % 2 ? 'tick-b' : 'tick-a'} i={i} />
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <Note>{build.principles.lead}</Note>
+        </div>
+      </section>
+
+      <section class="entry" id="train" aria-labelledby="train-title">
+        <div class="row row--head" data-line>
+          <header class="stub">
+            <span class="num" aria-hidden="true">03</span>
+            <h2 id="train-title">{train.title}</h2>
+            <span class="eyebrow">{train.eyebrow}</span>
+          </header>
+          <div class="body">
+            <h3 class="statement">{train.heading}</h3>
+            <p class="para">{train.lead}</p>
+          </div>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">3.1</span>
+          </div>
+          <ol class="body table" role="list">
+            {
+              train.formats.map((format) => (
+                <li>
+                  <h3 class="cell">{format.name}</h3>
+                  <dl class="cell terms">
+                    <div>
+                      <dt class="visually-hidden">Length</dt>
+                      <dd>{format.length}</dd>
+                    </div>
+                    <div>
+                      <dt class="visually-hidden">For</dt>
+                      <dd>{format.audience}</dd>
+                    </div>
+                  </dl>
+                  <p class="cell">{format.summary}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="row" data-line data-annot>
+          <div class="stub">
+            <span class="num" aria-hidden="true">3.2</span>
+            <h3>{train.fits.heading}</h3>
+          </div>
+          <div class="body">
+            <p class="para"><Marked text={train.fits.lead} marks={[{ phrase: 'on its own', stroke: 'underline-c' }]} /></p>
+          </div>
+          <Note label={onItsOwn.name}>{onItsOwn.summary}</Note>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">3.3</span>
+            <h3>{train.action.heading}</h3>
+          </div>
+          <div class="body">
+            <p>{train.action.summary}</p>
+            <a class="link" href={train.action.href}>{train.action.label}</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="entry" id="sustain" aria-labelledby="sustain-title">
+        <div class="row row--head" data-line data-annot>
+          <header class="stub">
+            <span class="num" aria-hidden="true">04</span>
+            <h2 id="sustain-title">{sustain.title}</h2>
+            <span class="eyebrow">{sustain.eyebrow}</span>
+          </header>
+          <div class="body">
+            <p class="statement"><Marked text={sustain.lead} marks={[{ phrase: 'keep what was built running', stroke: 'underline-b' }]} /></p>
+          </div>
+          <Note>{sustainStage.summary}</Note>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">4.1</span>
+          </div>
+          <dl class="body cells">
+            {
+              sustain.facts.map((fact) => (
+                <div class="cell">
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">4.2</span>
+          </div>
+          <ul class="body cells" role="list">
+            {
+              sustain.services.map((service) => (
+                <li class="cell service">
+                  <h3>{service.name}</h3>
+                  <p>{service.summary}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="entry" id="approach" aria-labelledby="approach-title">
+        <div class="row row--head" data-line>
+          <header class="stub">
+            <span class="num" aria-hidden="true">05</span>
+            <h2 id="approach-title">{approach.title}</h2>
+            <span class="eyebrow">{approach.eyebrow}</span>
+          </header>
+          <div class="body">
+            <h3 class="statement">{approach.heading}</h3>
+            <p class="para">{approach.lead}</p>
+          </div>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">5.1</span>
+            <h3>{approach.commitments.heading}</h3>
+          </div>
+          <ol class="body body--noted pledges" role="list">
+            {
+              approach.commitments.items.map((item, i) => (
+                <li class="pledge" data-line data-annot>
+                  <div class="pledge__line">
+                    <span class="num" aria-hidden="true">
+                      {item.n}
+                    </span>
+                    <h4>
+                      <span class="mark mark--underline">
+                        {item.name}
+                        <Stroke name={(['underline-a', 'underline-b', 'underline-c'] as const)[i % 3]} />
+                      </span>
+                    </h4>
+                  </div>
+                  <Note>{item.summary}</Note>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">5.2</span>
+            <h3>{approach.terms.heading}</h3>
+          </div>
+          <ul class="body lines" role="list">
+            {
+              approach.terms.items.map((item, i) => (
+                <li>
+                  <span class="num" aria-hidden="true">
+                    {letters[i]}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="entry" id="partners" aria-labelledby="partners-title">
+        <div class="row row--head" data-line data-annot>
+          <header class="stub">
+            <span class="num" aria-hidden="true">06</span>
+            <h2 id="partners-title">{partners.title}</h2>
+            <span class="eyebrow">{partners.eyebrow}</span>
+          </header>
+          <div class="body">
+            <h3 class="statement">{partners.heading}</h3>
+            <p class="para">{partners.story}</p>
+          </div>
+          <Stroke name="bracket-a" />
+          <Note>{partners.lead}</Note>
+        </div>
+
+        <div class="row row--plates" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">6.1</span>
+          </div>
+          <ul class="body cells people" role="list">
+            {
+              partners.people.map((person, i) => (
+                <li class="cell partner" data-disclosure>
+                  <figure class="plate">
+                    <div class="plate__frame">
+                      <img
+                        src={person.photo.src}
+                        width={person.photo.width}
+                        height={person.photo.height}
+                        alt={person.photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <figcaption>Plate {plates[i]}</figcaption>
+                  </figure>
+                  <div class="partner__text">
+                    <h3>{person.displayName}</h3>
+                    <p class="partner__role">{person.role}</p>
+                    <ul class="creds" role="list">
+                      {person.credentials.map((credential) => <li>{credential}</li>)}
+                    </ul>
+                    <button class="more" type="button" data-disclosure-button aria-expanded="true" aria-controls={`bio-${i}`}>
+                      <span class="more__sign" aria-hidden="true"></span>
+                      <span>Biography</span>
+                      <span class="visually-hidden"> of {person.name}</span>
+                    </button>
+                  </div>
+                  <div class="disclosure__panel partner__bio" id={`bio-${i}`}>
+                    <div class="disclosure__inner">
+                      <p>{person.bio}</p>
+                    </div>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="entry" id="contact" aria-labelledby="contact-title">
+        <div class="row row--head" data-line data-annot>
+          <header class="stub">
+            <span class="num" aria-hidden="true">07</span>
+            <h2 id="contact-title">{contact.title}</h2>
+            <span class="eyebrow">{contact.eyebrow}</span>
+          </header>
+          <div class="body">
+            <h3 class="statement">{contact.heading}</h3>
+            <p class="para"><Marked text={contact.lead} marks={[{ phrase: '30-minute', stroke: 'circle-a' }]} /></p>
+          </div>
+          <Note>{contact.response}</Note>
+        </div>
+
+        <div class="row" data-line>
+          <div class="stub">
+            <span class="num" aria-hidden="true">7.1</span>
+          </div>
+          <div class="body">
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="colophon sheet" data-intro="late">
+    <div class="colophon__inner">
+      <Wordmark layout="inline" />
+      <p class="colophon__line">{footer.line}</p>
+      <p class="colophon__meta">Design {design.n} of {designs.length} - {design.name}</p>
+      <div class="colophon__links">
+        <FooterBasics />
+      </div>
+    </div>
+  </footer>
+</BaseLayout>
+
+<script>
+  import './script.ts';
+</script>

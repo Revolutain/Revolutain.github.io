@@ -1,0 +1,75 @@
+---
+// The delta as navigation: seven real links placed at the seven ends of the mark.
+//
+// The SVG is decoration (aria-hidden). The links are an ordinary list in page order, so a screen
+// reader hears "Diagnose, Build, Train, ..." and the keyboard visits them in that order. Wide
+// enough, each link sits at the end of its own strand; narrow, they are a list of 44 px rows.
+// Hovering, focusing, or being in a section thickens that section's strand.
+//
+// Styling hooks: --delta-w (max width), --delta-h (share of screen height, default 56svh),
+// --delta-label-size, --delta-number-display (set to "block" to show 01 to 07 on wide screens),
+// plus the DeltaMark hooks --delta-color and --delta-stroke.
+import DeltaMark from '../brand/DeltaMark.astro';
+import { branches, lockup as lockupGeometry } from '../brand/delta';
+import { wordmark } from '../brand/wordmark.generated';
+import { branchOf, labels, pageOrder } from '../content/site';
+
+interface Props {
+  /** Accessible name of the nav. */
+  label?: string;
+  /** Include the invisible slot the intro uses as the wordmark's starting place. One per page. */
+  lockup?: boolean;
+  class?: string;
+}
+
+const { label = 'Sections, on the delta', lockup = true, class: className } = Astro.props;
+
+const items = pageOrder.map((id, n) => {
+  const index = branchOf(id);
+  const branch = branches[index];
+  return { id, index, n: String(n + 1).padStart(2, '0'), x: branch.anchor.x, y: branch.anchor.y, fromCentre: Math.abs(index - 3) };
+});
+
+const lit = (i: number, state: string) => `.delta-nav:has(li[data-branch="${i}"] a${state}) .branch-${i}`;
+const highlight = `
+${branches.map((b) => `${lit(b.index, ':focus-visible')},${lit(b.index, '[aria-current]')}`).join(',')}{stroke-width:calc(var(--delta-stroke,3)*1.9)}
+@media (hover:hover){${branches.map((b) => lit(b.index, ':hover')).join(',')}{stroke-width:calc(var(--delta-stroke,3)*1.9)}}`;
+
+const lockupStyle = [
+  `--lockup-gap:${lockupGeometry.gap}`,
+  `--lockup-width:${lockupGeometry.width}`,
+  `--lockup-second-width:${lockupGeometry.secondWidth}`,
+  `--lockup-second-gap:${lockupGeometry.secondGap}`,
+  `--slot-a-ratio:${wordmark.alluvial.width}/${wordmark.alluvial.height + 4}`,
+  `--slot-s-ratio:${wordmark.strategy.width}/${wordmark.strategy.height + 4}`,
+].join(';');
+---
+
+<nav class:list={['delta-nav', className]} aria-label={label} data-spy>
+  <div class="delta-figure">
+    <DeltaMark draw />
+    {
+      lockup && (
+        <div class="delta-lockup" style={lockupStyle} aria-hidden="true">
+          <span data-intro-slot="a" />
+          <span data-intro-slot="s" />
+        </div>
+      )
+    }
+  </div>
+  <ol role="list" class="delta-labels">
+    {
+      items.map((item) => (
+        <li data-branch={item.index} style={`--x:${item.x}%;--y:${item.y}%;--i:${item.fromCentre}`}>
+          <a href={`#${item.id}`}>
+            <span class="delta-label__n" aria-hidden="true">
+              {item.n}
+            </span>
+            <span class="delta-label__t">{labels[item.id]}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<style is:inline set:html={highlight}></style>

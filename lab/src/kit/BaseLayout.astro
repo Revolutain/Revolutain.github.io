@@ -1,0 +1,62 @@
+---
+// The document shell shared by every page in the lab.
+//
+// It provides: the viewport and theme metadata, the head script that decides about motion and
+// the intro before the first paint, the skip link, the Skip intro button, and the kit script.
+// It does not provide a header, a footer, or any layout: each design composes those itself.
+//
+// Slots: "head" for fonts and extra metadata; the default slot for the page.
+import './kit.css';
+
+interface Props {
+  /** Design slug. Scopes the "intro seen" flag and is exposed as html[data-design]. */
+  slug: string;
+  title: string;
+  description: string;
+  /** Browser chrome colour: the design's ground. */
+  themeColor: string;
+  /** Light or dark ground, so form controls and scrollbars match. */
+  scheme?: 'light' | 'dark';
+  /** Set false on a page with no intro. */
+  intro?: boolean;
+}
+
+const { slug, title, description, themeColor, scheme = 'light', intro = true } = Astro.props;
+
+// Runs before the first paint. Adds:
+//   js         - scripting is on
+//   motion-ok  - the system allows motion and the visitor has not paused it
+//   intro      - play the intro: motion is allowed and either ?intro=1, or this is the first
+//                visit to this design in this tab, with no #hash and no ?intro=0
+const gate = `(function(){var d=document.documentElement,c=d.classList,k='alluvial:intro:'+d.dataset.design,q=new URLSearchParams(location.search).get('intro'),m=!matchMedia('(prefers-reduced-motion: reduce)').matches,s,o;c.add('js');try{o=localStorage.getItem('alluvial:motion')==='off';s=sessionStorage.getItem(k)}catch(e){}if(o)d.dataset.motion='off';if(m&&!o)c.add('motion-ok');if(d.dataset.intro!=='none'&&m&&!o&&(q==='1'||(q!=='0'&&!s&&!location.hash))){c.add('intro');try{sessionStorage.setItem(k,'1');history.scrollRestoration='manual'}catch(e){}}})();`;
+---
+
+<!doctype html>
+<html lang="en" data-design={slug} data-intro={intro ? undefined : 'none'} style={`color-scheme:${scheme}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content={themeColor} />
+    <meta name="color-scheme" content={scheme} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline set:html={gate} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+    {
+      intro && (
+        <button class="intro-skip" type="button" data-intro-skip>
+          Skip intro
+        </button>
+      )
+    }
+    <script>
+      import './kit.ts';
+    </script>
+  </body>
+</html>

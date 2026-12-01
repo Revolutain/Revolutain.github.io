@@ -1,0 +1,40 @@
+---
+// One self-hosted font face, declared inline so a design ships only the files it uses.
+//
+// Import the latin woff2 from the Fontsource package with ?url and pass it here, inside the
+// "head" slot of BaseLayout:
+//
+//   import fraunces from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+//   <Font slot="head" family="Fraunces" src={fraunces} weight="100 900" preload
+//         fallback={{ local: 'Georgia', sizeAdjust: '98%' }} />
+//
+// `preload` is for the one or two faces that draw the first screen. `fallback` declares
+// "<family> Fallback", a local font resized to match, so text does not jump when the web font
+// arrives; put it after the family in the design's font stack.
+interface Props {
+  family: string;
+  src: string;
+  /** A single weight ("400") or a variable range ("100 900"). */
+  weight?: string;
+  style?: 'normal' | 'italic';
+  preload?: boolean;
+  /** Extra descriptors, for example "font-stretch: 62% 125%;" */
+  descriptors?: string;
+  fallback?: { local: string; sizeAdjust?: string; ascentOverride?: string; descentOverride?: string; lineGapOverride?: string };
+}
+
+const { family, src, weight = '400', style = 'normal', preload = false, descriptors = '', fallback } = Astro.props;
+
+let css = `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:swap;src:url("${src}") format("woff2");${descriptors}}`;
+if (fallback) {
+  css += `@font-face{font-family:"${family} Fallback";src:local("${fallback.local}");`;
+  if (fallback.sizeAdjust) css += `size-adjust:${fallback.sizeAdjust};`;
+  if (fallback.ascentOverride) css += `ascent-override:${fallback.ascentOverride};`;
+  if (fallback.descentOverride) css += `descent-override:${fallback.descentOverride};`;
+  if (fallback.lineGapOverride) css += `line-gap-override:${fallback.lineGapOverride};`;
+  css += '}';
+}
+---
+
+{preload && <link rel="preload" as="font" type="font/woff2" href={src} crossorigin />}
+<style is:inline set:html={css}></style>

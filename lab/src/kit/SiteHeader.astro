@@ -1,0 +1,60 @@
+---
+// The header every design keeps: the wordmark in the top-left corner and a plain seven-link menu.
+// Wide, the menu is inline. Narrow, a Menu button opens the same links as a full-screen dialog.
+// The wordmark here is the one the intro brings in from under the mark.
+//
+// Restyle with ordinary CSS on .site-header, .brand, .site-menu, .menu-button, .menu-dialog.
+// Hooks: --header-ground (bar colour), --wm-cap (wordmark size), --header-h (min height).
+import Wordmark from '../brand/Wordmark.astro';
+import { labels, pageOrder } from '../content/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const items = pageOrder.map((id, n) => ({ id, label: labels[id], n: String(n + 1).padStart(2, '0') }));
+---
+
+<header class:list={['site-header', className]}>
+  <a class="brand" href="#top" data-intro-brand>
+    <Wordmark layout="inline" intro />
+  </a>
+  <nav class="site-menu" aria-label="Sections" data-spy data-intro="late">
+    <ol role="list">
+      {
+        items.map((item) => (
+          <li>
+            <a href={`#${item.id}`}>{item.label}</a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+  <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" data-menu-open data-intro="late">
+    Menu
+  </button>
+</header>
+
+<dialog class="menu-dialog" id="menu-dialog" aria-label="Sections">
+  <div class="menu-dialog__top">
+    <Wordmark layout="inline" />
+    <button class="menu-button" type="button" data-menu-close>Close</button>
+  </div>
+  <nav aria-label="Sections" data-spy>
+    <ol role="list">
+      {
+        items.map((item) => (
+          <li>
+            <a href={`#${item.id}`}>
+              <span class="menu-dialog__n" aria-hidden="true">
+                {item.n}
+              </span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+</dialog>

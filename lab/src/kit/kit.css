@@ -1,0 +1,632 @@
+/*
+  Lab kit: reset, fluid tokens, the intro, the delta navigation, the header and menu, reveal.
+
+  Everything here sits in cascade layers, so any unlayered rule in a design wins without a
+  specificity fight. Designs set the theme tokens on :root (see kit/README.md):
+    --ground --ink --muted --line --accent --on-accent
+    --font-display --font-text --font-mono
+
+  Motion rule for the whole lab: nothing moves unless <html> has the class "motion-ok". The head
+  script adds it only when the system allows motion (prefers-reduced-motion is not "reduce") and
+  the visitor has not paused motion with the toggle. No script, no class, no motion.
+*/
+@layer reset, kit;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  p,
+  figure,
+  blockquote,
+  dl,
+  dd {
+    margin: 0;
+  }
+  ol[role='list'],
+  ul[role='list'] {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  img,
+  svg,
+  canvas,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+  img {
+    height: auto;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  a {
+    color: inherit;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer kit {
+  :root {
+    /* Fluid scale: 0 at a 320 px wide screen, 1rem per unit of difference at 1440 px. */
+    --fluid: calc((100vw - 20rem) / 70);
+    --step--1: clamp(0.8125rem, 0.8125rem + 0.0625 * var(--fluid), 0.875rem);
+    --step-0: clamp(1rem, 1rem + 0.125 * var(--fluid), 1.125rem);
+    --step-1: clamp(1.1875rem, 1.1875rem + 0.3125 * var(--fluid), 1.5rem);
+    --step-2: clamp(1.4375rem, 1.4375rem + 0.5625 * var(--fluid), 2rem);
+    --step-3: clamp(1.75rem, 1.75rem + 0.9375 * var(--fluid), 2.6875rem);
+    --step-4: clamp(2.0625rem, 2.0625rem + 1.5 * var(--fluid), 3.5625rem);
+    --step-5: clamp(2.5rem, 2.5rem + 2.25 * var(--fluid), 4.75rem);
+    --step-6: clamp(2.75rem, 2.75rem + 3.5 * var(--fluid), 6.25rem);
+
+    --space-2xs: clamp(0.25rem, 0.25rem + 0.0625 * var(--fluid), 0.3125rem);
+    --space-xs: clamp(0.5rem, 0.5rem + 0.125 * var(--fluid), 0.625rem);
+    --space-s: clamp(0.75rem, 0.75rem + 0.1875 * var(--fluid), 0.9375rem);
+    --space-m: clamp(1rem, 1rem + 0.25 * var(--fluid), 1.25rem);
+    --space-l: clamp(1.5rem, 1.5rem + 0.5 * var(--fluid), 2rem);
+    --space-xl: clamp(2rem, 2rem + 1 * var(--fluid), 3rem);
+    --space-2xl: clamp(3rem, 3rem + 2 * var(--fluid), 5rem);
+    --space-3xl: clamp(4rem, 4rem + 4 * var(--fluid), 8rem);
+
+    /* Page gutter, never smaller than the notch on a phone held sideways. */
+    --gutter: clamp(1rem, 1rem + 1.5 * var(--fluid), 2.5rem);
+    --gutter-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    --gutter-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+    --measure: 66ch;
+    --page-max: 90rem;
+    --header-h: 3.5rem;
+
+    --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.45, 0.05, 0.25, 1);
+
+    /* Intro timeline. Plain ms values only: the engine reads them. */
+    --intro-start: 150ms; /* the stem starts to draw */
+    --intro-draw: 1000ms; /* how long the stem takes; arcs scale from this */
+    --intro-word: 1150ms; /* the wordmark rises under the mark */
+    --intro-move: 2050ms; /* the wordmark leaves for the header */
+    --intro-move-dur: 800ms;
+    --intro-labels: 2200ms; /* the first label appears */
+    --intro-late: 2350ms; /* the rest of the page fades in */
+    --intro-total: 3050ms; /* the engine ends the intro here */
+
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--ground, #efeae3);
+    color: var(--ink, #1c1a18);
+    font-family: var(--font-text, system-ui, sans-serif);
+    font-size: var(--step-0);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus, var(--accent, #6e1f2b));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  :where([id]) {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: var(--gutter-left);
+    top: 0.5rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: var(--ink);
+    color: var(--ground);
+    text-decoration: none;
+    translate: 0 -200%;
+  }
+  .skip-link:focus {
+    translate: 0 0;
+  }
+
+  /* ---------- Wordmark ---------- */
+  .wordmark {
+    --_cap: var(--wm-cap, 0.7rem);
+    display: inline-flex;
+    align-items: flex-end;
+    gap: calc(var(--_cap) * 1.15);
+    line-height: 1;
+    vertical-align: middle;
+  }
+  .wordmark__word {
+    flex: none;
+    height: calc(var(--_cap) * 1.04);
+    width: calc(var(--_cap) * 1.04 * var(--wm-ratio));
+    max-width: none;
+    transform-origin: 0 0;
+  }
+  .wordmark__a {
+    color: var(--wm-ink, var(--ink));
+  }
+  .wordmark__s {
+    --_cap-s: calc(var(--_cap) * 0.82);
+    height: calc(var(--_cap-s) * 1.04);
+    width: calc(var(--_cap-s) * 1.04 * var(--wm-ratio));
+    color: var(--wm-accent, var(--accent));
+  }
+  .wordmark--stacked {
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--_cap) * 0.67);
+  }
+  .wordmark--stacked .wordmark__s {
+    --_cap-s: calc(var(--_cap) * 0.314);
+  }
+
+  /* ---------- Header and menu ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    min-height: var(--header-h);
+    padding: 0.25rem var(--gutter-right) 0.25rem var(--gutter-left);
+    padding-top: max(0.25rem, env(safe-area-inset-top, 0px));
+    background: var(--header-ground, var(--ground));
+    container-type: inline-size;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  /* The inline wordmark is 22.2 cap heights wide. It is a logo, not text: when type is enlarged
+     or the screen is very narrow it gives way, so the menu button always fits beside it. */
+  .site-header .wordmark {
+    --_cap: min(var(--wm-cap, 0.7rem), (100cqi - 4.25rem) / 22.2);
+  }
+  .site-menu {
+    display: none;
+  }
+  .site-menu ol {
+    display: flex;
+    gap: clamp(0.25rem, 1.2cqi, 1.25rem);
+  }
+  .site-menu a,
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    font-size: var(--step--1);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-menu a[aria-current] {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+    text-decoration-thickness: 1px;
+  }
+  .menu-button {
+    margin-right: -0.5rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  @container (min-width: 58rem) {
+    .site-menu {
+      display: block;
+    }
+    .menu-button {
+      display: none;
+    }
+  }
+
+  .menu-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: max(1rem, env(safe-area-inset-top, 0px)) var(--gutter-right) max(1.5rem, env(safe-area-inset-bottom, 0px))
+      var(--gutter-left);
+    border: 0;
+    background: var(--ground);
+    color: var(--ink);
+  }
+  .menu-dialog::backdrop {
+    background: var(--ground);
+  }
+  .menu-dialog__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-h);
+  }
+  .menu-dialog ol {
+    margin-top: var(--space-l);
+  }
+  .menu-dialog li a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-display, inherit);
+    font-size: var(--step-2);
+    text-decoration: none;
+  }
+  .menu-dialog li:last-child a {
+    border-bottom: 1px solid var(--line);
+  }
+  .menu-dialog li a[aria-current] {
+    color: var(--accent);
+  }
+  .menu-dialog__n {
+    font-family: var(--font-mono, inherit);
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+
+  /* ---------- Delta mark ---------- */
+  .delta-mark {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .delta-mark .branch {
+    fill: none;
+    stroke: var(--delta-color, var(--accent));
+    stroke-width: var(--delta-stroke, 3);
+    stroke-linecap: round;
+  }
+
+  /* ---------- Delta navigation ---------- */
+  /*
+    The nav is its own size container. At 30rem or wider the labels sit at the seven ends of the
+    mark. Narrower, they are a list of 44 px rows under a smaller mark. Its width is the smallest
+    of the space available, --delta-w, and a share of the screen height (--delta-h), so the mark
+    fits a phone held either way. --_min stops a short laptop screen from forcing the list.
+  */
+  .delta-nav {
+    --delta-ratio: 440 / 433;
+    --_min: 17.5rem;
+    position: relative;
+    /* The floor gives way when type is enlarged and the mark would no longer fit the screen. */
+    width: min(100%, var(--delta-w, 40rem), max(min(var(--_min), 78svh * 440 / 433), var(--delta-h, 56svh) * 440 / 433));
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+  @media (min-height: 36rem) {
+    .delta-nav {
+      --_min: 30.5rem;
+    }
+  }
+  .delta-figure {
+    position: relative;
+    width: min(74%, 46svh);
+    margin-inline: auto;
+    aspect-ratio: var(--delta-ratio);
+  }
+  .delta-labels {
+    margin-top: var(--space-m);
+  }
+  .delta-labels a {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0;
+    border-top: 1px solid var(--line);
+    font-size: var(--delta-label-size, var(--step-0));
+    text-decoration: none;
+  }
+  .delta-labels li:last-child a {
+    border-bottom: 1px solid var(--line);
+  }
+  .delta-label__n {
+    min-width: 1.5em;
+    font-family: var(--font-mono, inherit);
+    font-size: max(0.75rem, 0.8em);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .delta-labels a[aria-current] {
+    color: var(--accent);
+  }
+
+  @container (min-width: 30rem) {
+    .delta-figure {
+      width: 100%;
+    }
+    .delta-labels {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+    .delta-labels li {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      translate: -50% 0;
+    }
+    .delta-labels a,
+    .delta-labels li:last-child a {
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0.125rem;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0.7rem 0.2rem 0.4rem;
+      border: 0;
+      /* Neighbouring ends are 13.5% of the width apart, so the type scales with the mark. */
+      font-size: clamp(0.75rem, 2.8cqi, var(--delta-label-size, var(--step--1)));
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .delta-label__n {
+      display: var(--delta-number-display, none);
+      min-width: 0;
+    }
+    /* Room under the mark for the hanging labels. */
+    .delta-nav {
+      padding-bottom: 3.25rem;
+    }
+  }
+
+  /* A label lights its own strand: on keyboard focus and for the current section always, on hover
+     only where a real pointer exists. Generated per strand by DeltaNav. */
+  html.motion-ok .delta-mark .branch {
+    transition: stroke-width 0.25s var(--ease-out);
+  }
+
+  /* The wordmark's starting place under the mark. Invisible; the intro engine measures it. */
+  .delta-lockup {
+    position: absolute;
+    left: 50%;
+    top: calc(100% * (1 + var(--lockup-gap)));
+    width: min(100% * var(--lockup-width), 100vw - 2.5rem);
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .delta-lockup [data-intro-slot='a'] {
+    width: 100%;
+    aspect-ratio: var(--slot-a-ratio);
+  }
+  .delta-lockup [data-intro-slot='s'] {
+    width: calc(100% * var(--lockup-second-width));
+    margin-top: calc(100% * var(--lockup-second-gap));
+    aspect-ratio: var(--slot-s-ratio);
+  }
+
+  /* ---------- Disclosure (accordion) ---------- */
+  /* Height animates from 0fr to 1fr, so nothing is measured. Open by default without script. */
+  .disclosure__panel {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+  .disclosure__inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+  html.js [data-disclosure]:not([data-open]) > .disclosure__panel {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+  html.motion-ok [data-disclosure] > .disclosure__panel {
+    transition:
+      grid-template-rows 0.4s var(--ease-in-out),
+      visibility 0s linear 0.4s;
+  }
+  html.motion-ok [data-disclosure][data-open] > .disclosure__panel {
+    transition:
+      grid-template-rows 0.4s var(--ease-in-out),
+      visibility 0s;
+  }
+
+  /* ---------- Small parts ---------- */
+  .intro-skip {
+    display: none;
+    position: fixed;
+    left: 50%;
+    bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    z-index: 9991;
+    translate: -50% 0;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--ground);
+    color: var(--ink);
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  .motion-toggle,
+  .intro-replay,
+  .lab-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--step--1);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    text-decoration-thickness: 1px;
+    cursor: pointer;
+  }
+  /* Without script there is nothing to pause or replay. */
+  html:not(.js) .motion-toggle,
+  html:not(.js) .intro-replay {
+    display: none;
+  }
+
+  /* ---------- Intro ---------- */
+  /*
+    The finished page is the default CSS. The intro is only transforms and opacity scoped to
+    html.intro, which the head script sets. Every animation fills backwards, so the first frame
+    is already the intro's opening state, and the page lands on the default layout however the
+    intro ends: on time, on any input, or because the engine never loaded.
+  */
+  html.intro .intro-skip {
+    display: inline-flex;
+    animation: intro-fade 400ms 600ms both;
+  }
+  /* A shield over the page, so the tap or click that skips the intro cannot also follow a link. */
+  html.intro body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+  }
+
+  html.intro .delta-mark[data-intro-draw] .branch {
+    stroke-dasharray: 1 2;
+    animation: intro-draw calc(var(--f-dur) * var(--intro-draw)) calc(var(--intro-start) + var(--f-delay) * var(--intro-draw))
+      cubic-bezier(0.2, 0.5, 0.3, 1) both;
+  }
+  html.intro .delta-mark[data-intro-draw] .branch-stem {
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.45, 1);
+  }
+
+  html.intro .delta-labels li {
+    animation: intro-rise 420ms calc(var(--intro-labels) + var(--i) * 70ms) var(--ease-out) both;
+  }
+  html.intro [data-intro~='late'] {
+    animation: intro-fade 600ms var(--intro-late) ease both;
+  }
+  /* The wordmark is hidden until the engine places it under the mark. If the engine never
+     starts, it simply fades in where it belongs. */
+  html.intro:not(.intro-run) [data-intro-brand] {
+    animation: intro-fade 600ms var(--intro-late) ease both;
+  }
+
+  @keyframes intro-draw {
+    from {
+      stroke-dashoffset: 1.01;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes intro-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes intro-rise {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  /* ---------- Reveal on scroll ---------- */
+  /*
+    data-reveal        the block eases up into place as it enters the screen
+    data-reveal="rule" a hairline draws from its left end
+    Scroll-driven where the browser supports it; otherwise reveal.ts adds data-revealed.
+  */
+  @supports (animation-timeline: view()) {
+    html.motion-ok [data-reveal] {
+      animation: kit-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    html.motion-ok [data-reveal='rule'] {
+      animation-name: kit-reveal-rule;
+      transform-origin: 0 50%;
+    }
+  }
+  html.motion-ok.reveal-js [data-reveal] {
+    transition:
+      opacity 0.7s var(--ease-out),
+      translate 0.7s var(--ease-out),
+      scale 0.9s var(--ease-out);
+  }
+  html.motion-ok.reveal-js [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+  html.motion-ok.reveal-js [data-reveal='rule'] {
+    transform-origin: 0 50%;
+  }
+  html.motion-ok.reveal-js [data-reveal='rule']:not([data-revealed]) {
+    opacity: 1;
+    translate: none;
+    scale: 0 1;
+  }
+  @keyframes kit-reveal {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+  @keyframes kit-reveal-rule {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  @media print {
+    .site-header {
+      position: static;
+    }
+    .menu-button,
+    .intro-skip,
+    .motion-toggle,
+    .intro-replay {
+      display: none !important;
+    }
+  }
+}

@@ -1,0 +1,69 @@
+---
+// Served by the Worker for any address that is not a page (not_found_handling: 404-page).
+import DeltaMark from '../brand/DeltaMark.astro';
+import Wordmark from '../brand/Wordmark.astro';
+import BaseLayout from '../kit/BaseLayout.astro';
+---
+
+<BaseLayout
+  slug="not-found"
+  title="Not found - Alluvial Strategy design lab"
+  description="This address is not part of the design lab."
+  themeColor="#EFEAE3"
+  intro={false}
+>
+  <main id="main" class="lost">
+    <a class="lost__brand" href="/"><Wordmark layout="inline" /></a>
+    <div class="lost__mark" aria-hidden="true"><DeltaMark /></div>
+    <h1>This address is not part of the lab</h1>
+    <p>The design may have been renamed, or the link may be to one of the earlier previews, which are no longer published.</p>
+    <p><a class="lost__link" href="/">See all designs</a></p>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  :root {
+    --ground: #efeae3;
+    --ink: #1c1a18;
+    --muted: #5f584f;
+    --line: #cfc7bb;
+    --accent: #6e1f2b;
+    --font-text: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --wm-cap: 0.68rem;
+  }
+</style>
+
+<style>
+  .lost {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+    max-width: 40rem;
+    min-height: 100svh;
+    align-content: center;
+    padding: var(--space-xl) var(--gutter-right) var(--space-xl) var(--gutter-left);
+  }
+  .lost__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .lost__mark {
+    --delta-stroke: 5;
+    width: 6rem;
+  }
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .lost__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--accent);
+    text-underline-offset: 0.3em;
+  }
+</style>

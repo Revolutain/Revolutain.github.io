@@ -1,0 +1,18 @@
+---
+// One pen stroke. Decoration only: the note beside it carries the meaning.
+// Kept on one line so it adds no white space when it sits inside a sentence.
+import { strokes, type StrokeName } from './strokes';
+
+interface Props {
+  name: StrokeName;
+  /** Order within its annotation, so several strokes draw one after another. */
+  i?: number;
+  class?: string;
+}
+
+const { name, i = 0, class: className } = Astro.props;
+const shape = strokes[name];
+const kind = name.slice(0, name.indexOf('-'));
+---
+
+<svg class:list={['stroke', `stroke--${kind}`, className]} data-stroke={name} viewBox={`0 0 ${shape.w} ${shape.h}`} preserveAspectRatio="none" aria-hidden="true" focusable="false" style={i ? `--i:${i}` : undefined}><path d={shape.d} pathLength="1"></path></svg>

@@ -1,0 +1,65 @@
+---
+// The contact form, shared so every design gets the same labels, input types, and error handling.
+//
+// The lab has no form backend. The form checks the two required fields in the browser, then says
+// plainly that nothing was sent (contact.form.previewNote). It never shows a false confirmation.
+//
+// Markup to style: form.contact-form > .field (label + control + .field__error), .field--half for
+// the two that sit side by side when there is room, button.contact-form__submit, and
+// p.contact-form__note for the status line. The kit gives it no visual styling at all.
+import { contact } from '../content/site';
+
+interface Props {
+  /** Prefix for field ids, in case a page shows the form twice. */
+  idPrefix?: string;
+  class?: string;
+}
+
+const { idPrefix = 'cf', class: className } = Astro.props;
+const f = contact.form.fields;
+---
+
+<form class:list={['contact-form', className]} novalidate data-contact-form>
+  <div class="field field--half">
+    <label for={`${idPrefix}-name`}>{f.name.label}</label>
+    <input id={`${idPrefix}-name`} name="name" type="text" autocomplete="name" required aria-describedby={`${idPrefix}-name-error`} />
+    <p class="field__error" id={`${idPrefix}-name-error`} hidden>{f.name.error}</p>
+  </div>
+  <div class="field field--half">
+    <label for={`${idPrefix}-email`}>{f.email.label}</label>
+    <input
+      id={`${idPrefix}-email`}
+      name="email"
+      type="email"
+      inputmode="email"
+      autocomplete="email"
+      autocapitalize="none"
+      spellcheck="false"
+      required
+      aria-describedby={`${idPrefix}-email-error`}
+    />
+    <p class="field__error" id={`${idPrefix}-email-error`} hidden>{f.email.error}</p>
+  </div>
+  <div class="field">
+    <label for={`${idPrefix}-company`}>{f.company.label}</label>
+    <input id={`${idPrefix}-company`} name="company" type="text" autocomplete="organization" />
+  </div>
+  <div class="field">
+    <label for={`${idPrefix}-interest`}>{f.interest.label}</label>
+    <select id={`${idPrefix}-interest`} name="interest">
+      <option value="" selected>{f.interest.placeholder}</option>
+      {contact.form.interests.map((interest) => <option>{interest}</option>)}
+    </select>
+  </div>
+  <div class="field">
+    <label for={`${idPrefix}-message`}>{f.message.label}</label>
+    <textarea id={`${idPrefix}-message`} name="message" rows="4"></textarea>
+  </div>
+  <button class="contact-form__submit" type="submit">{contact.form.submit}</button>
+  <p class="contact-form__note" role="status" data-contact-note></p>
+</form>
+
+<script>
+  import { initContactForms } from './form.ts';
+  initContactForms();
+</script>

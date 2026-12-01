@@ -1,0 +1,48 @@
+---
+// A sentence from site.ts with chosen phrases gone over in pen.
+//
+// The copy is not rewritten: the string is cut at each phrase and put back together around a
+// span that carries the stroke. A phrase that is not in the string stops the build, so a change
+// to the copy cannot silently drop an annotation.
+import Stroke from './Stroke.astro';
+import type { StrokeName } from './strokes';
+
+interface Props {
+  text: string;
+  marks: { phrase: string; stroke: StrokeName }[];
+}
+
+interface Part {
+  text: string;
+  stroke?: StrokeName;
+  i?: number;
+  /** Punctuation that follows a marked phrase. */
+  tail?: string;
+}
+
+const { text, marks } = Astro.props;
+
+let parts: Part[] = [{ text }];
+marks.forEach((mark, i) => {
+  let found = false;
+  parts = parts.flatMap((part): Part[] => {
+    const at = part.stroke || found ? -1 : part.text.indexOf(mark.phrase);
+    if (at < 0) return [part];
+    found = true;
+    return [{ text: part.text.slice(0, at) }, { text: mark.phrase, stroke: mark.stroke, i }, { text: part.text.slice(at + mark.phrase.length) }];
+  });
+  if (!found) throw new Error(`Annotated phrase not found in the copy: "${mark.phrase}"`);
+});
+// A comma or full stop after a marked phrase stays on its line: it moves inside the no-break
+// wrapper, still outside the stroke.
+parts.forEach((part, i) => {
+  const next = parts[i + 1];
+  const tail = part.stroke && next ? /^[,.;:!?]+/.exec(next.text)?.[0] : undefined;
+  if (!tail || !next) return;
+  part.tail = tail;
+  next.text = next.text.slice(tail.length);
+});
+const kind = (name: StrokeName) => name.slice(0, name.indexOf('-'));
+---
+
+{parts.map((part) => (part.stroke ? <span class="nb"><span class={`mark mark--${kind(part.stroke)}`}>{part.text}<Stroke name={part.stroke} i={part.i} /></span>{part.tail}</span> : part.text))}

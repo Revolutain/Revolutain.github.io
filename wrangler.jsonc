@@ -1,0 +1,19 @@
+{
+  // The design lab is a static site: Astro builds lab/ into lab/dist and Cloudflare serves the
+  // files. There is no Worker script. The five alluvium-0N hosts used by the earlier previews are
+  // not listed here any more; their custom domains are removed in the Cloudflare dashboard.
+  "name": "alluvium-design-previews",
+  "compatibility_date": "2026-10-19",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./lab/dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "alluvium.johnwardsinternet.lol",
+      "custom_domain": true
+    }
+  ]
+}
