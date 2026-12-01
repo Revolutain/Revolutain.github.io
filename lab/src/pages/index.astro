@@ -35,51 +35,72 @@ const entries = designs.map((design) => ({
   <Fragment slot="head">
     <Font family="Hanken Grotesk" src={hanken} weight="100 900" preload fallback={{ local: 'Arial', sizeAdjust: '98%' }} />
     <script is:inline>
-      /* Scroll progress for the opening lockup. The stylesheet already shows that lockup at
-         --migrate: 0. This only moves it. Progress is 0 whenever scrollY is 0, including the
-         first run and a back-forward restore. Nothing is written unless motion is allowed. */
+      /* Fallback when there is no scroll timeline. The stylesheet already shows the lockup at
+         --migrate: 0, and --arrive is calculated from that same number. This writes --migrate
+         only: once per frame, from the scroll position, with no layout read on that path.
+         The trip length is the runway (one viewport), measured on resize and on font load.
+         Progress is 0 at the top, including the first run and a back-forward restore.
+         Nothing is written unless motion is allowed, and nothing is written when the
+         scroll timeline is already driving the same variable. */
       (function () {
         var root = document.documentElement;
+        var trip = 1;
+        var start = 0;
+        var scheduled = false;
+        var driven = false;
+        try {
+          driven = CSS.supports('animation-timeline: view()');
+        } catch (e) {
+          driven = false;
+        }
         function clear() {
           root.style.removeProperty('--migrate');
-          root.style.removeProperty('--arrive');
-          delete root.dataset.labIn;
         }
-        function apply() {
-          if (!root.classList.contains('motion-ok')) {
+        function measure() {
+          var runway = document.querySelector('.runway');
+          var height = runway ? runway.offsetHeight : 0;
+          if (height > 0) {
+            trip = height;
+            start = runway.getBoundingClientRect().top + (window.scrollY || 0);
+          } else {
+            trip = root.clientHeight || window.innerHeight || 1;
+            start = 0;
+          }
+        }
+        function write() {
+          scheduled = false;
+          if (driven || !root.classList.contains('motion-ok')) {
             clear();
             return;
           }
           var y = window.scrollY || 0;
-          if (y <= 0) {
-            clear();
-            return;
-          }
-          var svh = root.clientHeight || window.innerHeight || 1;
-          var trip = svh * 0.28;
-          var span = svh * 0.08;
-          var t = Math.min(y / trip, 1);
-          /* Same shape as the old scroll keyframes: most of the trip is early. */
-          var migrate = t < 0.5 ? (0.94 * t) / 0.5 : 0.94 + (0.06 * (t - 0.5)) / 0.5;
-          var arrive = y <= trip ? 0 : Math.min((y - trip) / span, 1);
-          root.style.setProperty('--migrate', String(Math.round(migrate * 10000) / 10000));
-          root.style.setProperty('--arrive', String(Math.round(arrive * 10000) / 10000));
-          if (arrive > 0) root.dataset.labIn = '';
-          else delete root.dataset.labIn;
+          var t = trip > 0 ? (y - start) / trip : 0;
+          if (t < 0) t = 0;
+          else if (t > 1) t = 1;
+          root.style.setProperty('--migrate', String(t));
         }
-        apply();
-        addEventListener('scroll', apply, { passive: true });
-        addEventListener('pageshow', function () {
-          apply();
-          requestAnimationFrame(apply);
-        });
-        addEventListener('resize', apply);
-        addEventListener('load', function () {
-          apply();
-          requestAnimationFrame(apply);
-        });
+        function request() {
+          if (scheduled) return;
+          scheduled = true;
+          requestAnimationFrame(write);
+        }
+        function refresh() {
+          measure();
+          request();
+        }
+        if (driven) {
+          clear();
+          return;
+        }
+        addEventListener('scroll', request, { passive: true });
+        addEventListener('pageshow', refresh);
+        addEventListener('resize', refresh);
+        addEventListener('load', refresh);
+        if (document.readyState === 'loading') addEventListener('DOMContentLoaded', refresh);
+        else refresh();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
         if (typeof MutationObserver === 'function') {
-          new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['class'] });
+          new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ['class'] });
         }
       })();
     </script>
@@ -211,7 +232,7 @@ const entries = designs.map((design) => ({
 
   /* 0 is the opening lockup. It is the real value at scroll 0, not a keyframe. The settled
      header is the layout without these variables: reduced motion and no script never read them.
-     A scroll listener on the document writes --migrate and --arrive from scrollY. */
+     A scroll timeline, or the fallback listener, writes --migrate. --arrive is derived from it. */
   @property --migrate {
     syntax: '<number>';
     inherits: true;
@@ -569,8 +590,10 @@ const entries = designs.map((design) => ({
 
   /* Opening lockup, while motion is allowed. These are ordinary declarations, so scroll 0
      paints them even when a scroll timeline would not. The delta is in the flow of the page
-     and scrolls away. The wordmark travels to the sticky bar. Design lab stays hidden until
-     that trip is over (data-lab-in), including when the script has not written a progress yet. */
+     and scrolls away. The wordmark travels to the sticky bar across one viewport of scroll.
+     --migrate is linear with that scroll. The two words keep the stacked lockup until the
+     end of the trip, then resolve into the small corner lockup. Design lab fades in on the
+     same progress, only as the move finishes. */
   html.motion-ok .runway {
     height: 100svh;
     margin-top: calc(-1 * var(--header-h));
@@ -582,25 +605,70 @@ const entries = designs.map((design) => ({
     --delta-stroke: 2.6;
     width: var(--mark);
   }
+  html.motion-ok .bar__row {
+    /* 1 at the lockup, 0 in the corner. Linear with scroll: no easing on this link. */
+    --pose: calc(1 - var(--migrate));
+    /* Stays 1 for the trip, then falls to 0 over the last 15% so the words settle together. */
+    --shape: clamp(0, var(--pose) / 0.15, 1);
+    --scale-a: calc(1 + (var(--a-scale) - 1) * var(--pose));
+    /* Lockup scale relative to the opening. 1 at the start, 1/a-scale once ALLUVIAL fits the bar. */
+    --k: calc(var(--pose) + var(--migrate) / var(--a-scale));
+    --lock-ox: calc((var(--lockup-w) - var(--s-w)) / 2);
+    --lock-oy: calc(var(--a-h) + var(--gap2));
+    --head-ox: calc(var(--wm-cap) * 10.97);
+    --head-oy: calc(var(--wm-cap) * 0.1872);
+    --tx-a: calc(var(--a-dx) * var(--pose));
+    --ty-a: calc(var(--a-dy) * var(--pose));
+    --tx-s: calc((var(--tx-a) + var(--lock-ox) * var(--k) - var(--head-ox)) * var(--shape));
+    --ty-s: calc((var(--ty-a) + var(--lock-oy) * var(--k) - var(--head-oy)) * var(--shape));
+    --scale-s: calc(1 + (var(--s-scale) * var(--k) - 1) * var(--shape));
+  }
   html.motion-ok .brand :global(.wordmark__a),
   html.motion-ok .brand :global(.wordmark__s) {
     transform-origin: 0 0;
   }
   html.motion-ok .brand :global(.wordmark__a) {
-    translate: calc(var(--a-dx) * (1 - var(--migrate))) calc(var(--a-dy) * (1 - var(--migrate)));
-    scale: calc(1 + (var(--a-scale) - 1) * (1 - var(--migrate)));
+    translate: var(--tx-a) var(--ty-a);
+    scale: var(--scale-a);
   }
   html.motion-ok .brand :global(.wordmark__s) {
-    translate: calc(var(--s-dx) * (1 - var(--migrate))) calc(var(--s-dy) * (1 - var(--migrate)));
-    scale: calc(1 + (var(--s-scale) - 1) * (1 - var(--migrate)));
+    translate: var(--tx-s) var(--ty-s);
+    scale: var(--scale-s);
   }
   html.motion-ok .lab {
-    visibility: hidden;
-    opacity: 0;
-  }
-  html.motion-ok[data-lab-in] .lab {
-    visibility: visible;
+    /* Last 12% of the same trip. Opacity only: no visibility step. */
+    --arrive: clamp(0, (var(--migrate) - 0.88) / 0.12, 1);
     opacity: var(--arrive);
     translate: 0 calc(0.4rem * (1 - var(--arrive)));
+  }
+
+  /* The from keyframe matches the stylesheet (0), so a browser that ignores the timeline
+     still paints the lockup. The range is the runway leaving the screen: one viewport,
+     linear with scroll. */
+  @supports (animation-timeline: view()) {
+    @keyframes lab-migrate {
+      from {
+        --migrate: 0;
+        animation-timing-function: linear;
+      }
+      to {
+        --migrate: 1;
+      }
+    }
+    html.motion-ok .shell {
+      timeline-scope: --lockup-travel;
+    }
+    html.motion-ok .runway {
+      view-timeline-name: --lockup-travel;
+      view-timeline-axis: block;
+    }
+    html.motion-ok .bar {
+      animation-name: lab-migrate;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --lockup-travel;
+      animation-range: exit 0% exit 100%;
+    }
   }
 </style>
