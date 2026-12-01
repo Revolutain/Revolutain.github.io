@@ -166,18 +166,81 @@ const entries = designs.map((design) => ({
     inherits: true;
     initial-value: 1;
   }
+  /* Lengths computed against the page, then inherited into the bar as pixels.
+     The bar is its own container, so an unregistered 100cqi would mean a different width there. */
+  @property --mark {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  @property --mark-h {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  @property --mark-top {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  @property --lockup-w {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  @property --a-h {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  @property --s-w {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  @property --gap1 {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  @property --gap2 {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
 </style>
 
 <style>
   /* Settled page: titles sit in the sticky bar (wordmark left, Design lab right) and the
-     delta is in normal flow so it can scroll away. Motion, below, pulls the titles back
-     under an enlarged mark until the visitor scrolls. */
+     delta is in normal flow so it can scroll away. With motion, scroll drives the same
+     handoff as the Distributary intro: a large centred delta, ALLUVIAL over STRATEGY
+     under it, then the wordmark travels to this bar. Design lab fades in at the right
+     as the wordmark arrives. */
   .shell {
-    --mark: min(62vw, 34svh, 22rem);
+    /* The opening mark matches the kit's delta figure: full nav from 30rem, otherwise
+       the narrow figure. Floor, ratio, and 56svh cap are the same numbers as .delta-nav. */
+    --floor: 17.5rem;
+    --content: calc(100cqi - var(--gutter-left) - var(--gutter-right));
+    --nav: min(var(--content), 40rem, max(min(var(--floor), 78svh * 440 / 433), 56svh * 440 / 433));
+    --mark-narrow: min(var(--nav) * 0.74, 46svh);
+    --mark-wide: min(var(--nav), max(0px, var(--nav) - 30rem) * 10000);
+    --mark: max(var(--mark-narrow), var(--mark-wide));
     --mark-h: calc(var(--mark) * 433 / 440);
-    --titles: 4.75rem;
-    --stack: calc(var(--mark-h) + var(--titles));
-    --mark-top: max(calc(var(--header-h) + 0.75rem), calc((100svh - var(--stack)) / 2));
+    /* Lockup from brand/delta.ts: ALLUVIAL is 1.329 of the mark, 0.094 of the mark
+       height below it; STRATEGY is 0.404 of ALLUVIAL, 0.068 of ALLUVIAL's width below that. */
+    --lockup-w: min(var(--mark) * 1.329, 100cqi - 2.5rem);
+    --a-h: calc(var(--lockup-w) * 104 / 982);
+    --s-w: calc(var(--lockup-w) * 0.404);
+    --s-h: calc(var(--s-w) * 104 / 1267);
+    --gap1: calc(var(--mark-h) * 0.094);
+    --gap2: calc(var(--lockup-w) * 0.068);
+    --stack: calc(var(--mark-h) + var(--gap1) + var(--a-h) + var(--gap2) + var(--s-h));
+    --mark-top: max(var(--header-h), calc((100svh - var(--stack)) / 2));
+  }
+  @media (min-height: 36rem) {
+    .shell {
+      --floor: 30.5rem;
+    }
   }
 
   .bar {
@@ -193,17 +256,20 @@ const entries = designs.map((design) => ({
     background: var(--ground);
   }
   .bar__row {
-    /* Prefer the same cap the old header used (0.68rem). Give the rest of the bar to
+    /* Prefer the same cap the header uses (0.68rem). Give the rest of the bar to
        Design lab, and only shrink the wordmark when that label would have no room. */
     --wm-cap: min(0.68rem, 58cqi / 22.2);
-    --wm-w: calc(var(--wm-cap) * 22.2);
-    --aim: min(100cqi - 1.5rem, max(var(--mark), 16rem));
-    --open-scale: max(1, var(--aim) / var(--wm-w));
-    --wm-ink: calc(var(--wm-cap) * 1.04 * var(--open-scale));
-    /* The label can wrap to two lines in a narrow corner. Size the drop for that, so the
-       second line does not sit on the wordmark when both are centred. */
-    --brand-drop: calc(var(--mark-top) + var(--mark-h) + 0.7rem + var(--wm-ink) / 2 - var(--header-h) / 2);
-    --lab-drop: calc(var(--brand-drop) + var(--wm-ink) / 2 + 0.5rem + var(--step--1) * 1.15);
+    /* Where each word sits in the inline bar, and where the intro lockup puts it.
+       ALLUVIAL's box is 9.82 cap-heights wide; STRATEGY starts 10.97 cap-heights over
+       and its top is 0.1872 cap-heights lower, because the two words share a baseline. */
+    --a-nat: calc(var(--wm-cap) * 1.04);
+    --a-nat-top: calc(max(0.25rem, env(safe-area-inset-top, 0px)) + (2.75rem - var(--a-nat)) / 2);
+    --a-dx: calc((100cqi - var(--lockup-w)) / 2);
+    --a-dy: calc(var(--mark-top) + var(--mark-h) + var(--gap1) - var(--a-nat-top));
+    --a-scale: calc(var(--lockup-w) / (var(--wm-cap) * 9.82));
+    --s-dx: calc(var(--a-dx) + (var(--lockup-w) - var(--s-w)) / 2 - var(--wm-cap) * 10.97);
+    --s-dy: calc(var(--a-dy) + var(--a-h) + var(--gap2) - var(--wm-cap) * 0.1872);
+    --s-scale: calc(var(--s-w) / (var(--wm-cap) * 10.3894));
     display: grid;
     grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
     column-gap: 0.75rem;
@@ -441,21 +507,32 @@ const entries = designs.map((design) => ({
     }
   }
 
-  /* Scroll moves --migrate from 0 (titles under the mark) to 1 (titles in the corners).
-     Without this support, or without motion-ok, --migrate stays 1 and the settled header shows. */
+  /* Scroll moves --migrate from 0 (wordmark in the lockup) to 1 (wordmark in the corner).
+     Without this support, or without motion-ok, --migrate stays 1 and the settled page shows.
+     The delta sits in the opening screen and scrolls away with the page. */
   @supports (animation-timeline: scroll()) {
     @keyframes lab-migrate {
       from {
         --migrate: 0;
       }
+      /* Most of the trip happens early, so the wordmark is in the corner while the delta is still in the opening screen. */
+      50% {
+        --migrate: 0.94;
+      }
       to {
         --migrate: 1;
+      }
+    }
+    @keyframes lab-arrive {
+      from {
+        opacity: 0;
+        translate: 0 0.4rem;
       }
     }
     html.motion-ok .shell {
       animation: lab-migrate linear both;
       animation-timeline: scroll(root);
-      animation-range: 0svh 32svh;
+      animation-range: 0svh 28svh;
     }
     html.motion-ok .runway {
       height: 100svh;
@@ -465,24 +542,26 @@ const entries = designs.map((design) => ({
       box-sizing: border-box;
     }
     html.motion-ok .mark {
-      --delta-stroke: 3;
-      position: sticky;
-      top: var(--mark-top);
+      --delta-stroke: 2.6;
       width: var(--mark);
     }
-    /* Slide out from under the mark first, then rise into the corners, so the
-       titles do not travel across the middle of the delta. */
-    html.motion-ok .brand a {
-      translate: calc((50cqi - 50%) * (1 - min(1, var(--migrate) / 0.42)))
-        calc(var(--brand-drop) * (1 - max(0, (var(--migrate) - 0.42) / 0.58)));
+    html.motion-ok .brand :global(.wordmark__a),
+    html.motion-ok .brand :global(.wordmark__s) {
+      transform-origin: 0 0;
     }
-    html.motion-ok .brand :global(.wordmark) {
-      transform-origin: center center;
-      scale: calc(1 + (var(--open-scale) - 1) * (1 - min(1, var(--migrate) / 0.42)));
+    html.motion-ok .brand :global(.wordmark__a) {
+      translate: calc(var(--a-dx) * (1 - var(--migrate))) calc(var(--a-dy) * (1 - var(--migrate)));
+      scale: calc(1 + (var(--a-scale) - 1) * (1 - var(--migrate)));
     }
+    html.motion-ok .brand :global(.wordmark__s) {
+      translate: calc(var(--s-dx) * (1 - var(--migrate))) calc(var(--s-dy) * (1 - var(--migrate)));
+      scale: calc(1 + (var(--s-scale) - 1) * (1 - var(--migrate)));
+    }
+    /* Design lab stays in the upper-right. It appears as the wordmark reaches that corner. */
     html.motion-ok .lab {
-      translate: calc((50% - 50cqi) * (1 - min(1, var(--migrate) / 0.42)))
-        calc(var(--lab-drop) * (1 - max(0, (var(--migrate) - 0.42) / 0.58)));
+      animation: lab-arrive linear both;
+      animation-timeline: scroll(root);
+      animation-range: 28svh 36svh;
     }
   }
 </style>
