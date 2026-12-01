@@ -1,0 +1,26 @@
+---
+// The head of a numbered section: the number (hung in the margin when there is one), the eyebrow,
+// the one h2, and an optional second line and lead.
+import type { SectionId } from '../../content/site';
+import { pageOrder } from '../../content/site';
+
+interface Props {
+  id: SectionId;
+  eyebrow: string;
+  title: string;
+  sub?: string;
+  lead?: string;
+}
+
+const { id, eyebrow, title, sub, lead } = Astro.props;
+const n = String(pageOrder.indexOf(id) + 1).padStart(2, '0');
+---
+
+<header class="section__head">
+  <p class="eyebrow">
+    <span class="section__n" aria-hidden="true">{n}</span>{eyebrow}
+  </p>
+  <h2 id={`${id}-title`}>{title}</h2>
+  {sub && <p class="sub">{sub}</p>}
+  {lead && <p class="lead">{lead}</p>}
+</header>

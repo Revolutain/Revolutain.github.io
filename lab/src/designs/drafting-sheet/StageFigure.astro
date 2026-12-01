@@ -1,0 +1,76 @@
+---
+// FIG. 2: the stem and the three left-hand strands of the mark, which are the ones that end at
+// Diagnose (the stem), Build, Train, and Sustain in the delta navigation. The figure is drawn in
+// four steps, one for each of those sections: a length of stem, then the strand that leaves it.
+// To the right of the stem a dimension chain marks the three stages of `stages` in site.ts, each
+// with its name and duration.
+//
+// Everything here is the finished drawing. style.css and script.ts decide how much of it is
+// shown: every part carries data-k (1 to 4), the step at which it appears.
+import { VIEW, branches, stemGeometry } from '../../brand/delta';
+import { pageOrder, stages } from '../../content/site';
+import Rules from './Rules.astro';
+
+const { x, top, bottom, forks } = stemGeometry;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const pct = (y: number) => `${Math.round((y / VIEW.h) * 10000) / 100}%`;
+
+// Heights on the stem where a step begins: the top, then the three forks, then the foot.
+const levels = [top, ...forks, bottom];
+// The step (and so the section) at which each stage starts: Diagnose 1, Build and train 2, Sustain 4.
+const stageStep = stages.map((stage) => pageOrder.indexOf(stage.id) + 1);
+
+const stem = levels.slice(0, -1).map((y, i) => ({ k: i + 1, d: `M${x} ${y}V${levels[i + 1]}` }));
+const arcs = [0, 1, 2].map((i) => ({ k: i + 2, d: branches[i].d }));
+const pencil = `M${x} ${top}V${bottom}${arcs.map((arc) => arc.d).join('')}`;
+
+// Extension lines run from the stem to the dimension chain at every level. One that starts a
+// stage (or closes the last) carries a tick; the Train fork, inside stage 2, is a short one.
+const extensions = levels.map((y, i) => {
+  const last = i === levels.length - 1;
+  return { y, k: last ? i : i + 1, major: last || stageStep.includes(i + 1), last };
+});
+const chain = levels.slice(0, -1).map((y, i) => ({ k: i + 1, from: y, to: levels[i + 1] }));
+
+// The labels sit in rows as tall as their stage is on the stem, so each centres on its span.
+const bounds = [...stageStep.map((k) => levels[k - 1]), bottom];
+const rows = [top, ...bounds.slice(1).map((y, i) => r1(y - bounds[i])), r1(VIEW.h - bottom)].map((n) => `${n}fr`).join(' ');
+const notes = stages.map((stage, i) => ({ ...stage, k: stageStep[i], label: String(stage.n).padStart(2, '0') }));
+---
+
+<figure class="fig snap" aria-labelledby="fig-2-cap" data-fig>
+  <Rules inner />
+  <figcaption class="fig__cap" id="fig-2-cap">
+    <span class="fig__no">Fig. 2</span>
+    <span class="fig__title">The engagement, by stage</span>
+    <span class="fig__scale" aria-hidden="true">NTS</span>
+  </figcaption>
+  <div class="fig__body">
+    <div class="fig__draw">
+      <svg viewBox={`0 0 ${x} ${VIEW.h}`} preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">
+        <path class="pencil" d={pencil}></path>
+        {arcs.map((arc) => <path class="ink" data-k={arc.k} d={arc.d} pathLength="1" />)}
+        {stem.map((part) => <path class="ink" data-k={part.k} d={part.d} pathLength="1" />)}
+      </svg>
+      <div class="fig__dim" aria-hidden="true">
+        {chain.map((span) => <i class="chain" data-k={span.k} style={`--y1:${pct(span.from)};--y2:${pct(span.to)}`} />)}
+        {
+          extensions.map((line) => (
+            <i class:list={['ext', { 'ext--minor': !line.major, 'ext--last': line.last }]} data-k={line.k} style={`--y:${pct(line.y)}`} />
+          ))
+        }
+      </div>
+    </div>
+    <ol class="fig__notes" role="list" style={`--rows:${rows}`}>
+      {
+        notes.map((note) => (
+          <li class="note" data-k={note.k} data-stage={note.n}>
+            <span class="note__n">{note.label}</span>
+            <span class="note__name">{note.name}</span>
+            <span class="note__dur">{note.duration}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</figure>

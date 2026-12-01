@@ -1,0 +1,27 @@
+---
+// The head of a sheet: a rule that draws from the left, a mono strip (station number, the
+// section's eyebrow, the sheet number), and the section's one h2.
+import { pageOrder, type SectionId } from '../../content/site';
+
+interface Props {
+  id: SectionId;
+  eyebrow: string;
+  title: string;
+  sub?: string;
+}
+
+const { id, eyebrow, title, sub } = Astro.props;
+const two = (n: number) => String(n).padStart(2, '0');
+const n = two(pageOrder.indexOf(id) + 1);
+---
+
+<header class="head">
+  <span class="head__rule" aria-hidden="true" data-reveal="rule"></span>
+  <div class="strip">
+    <span class="strip__n" aria-hidden="true">{n}</span>
+    <span class="strip__e">{eyebrow}</span>
+    <span class="strip__s" aria-hidden="true">Sheet {n} / {two(pageOrder.length)}</span>
+  </div>
+  <h2 id={`${id}-title`}>{title}</h2>
+  {sub && <p class="head__sub">{sub}</p>}
+</header>

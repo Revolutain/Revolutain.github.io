@@ -23,7 +23,6 @@ const entries = designs.map((design) => ({
   // The placeholder mark: the light swatch on a dark ground, oxblood on a light one.
   accent: design.ground === 'dark' ? design.palette[1].hex : (design.palette.find((s) => s.name === 'Oxblood')?.hex ?? design.palette[1].hex),
 }));
-const readyCount = designs.filter((d) => d.ready).length;
 ---
 
 <BaseLayout
@@ -37,37 +36,21 @@ const readyCount = designs.filter((d) => d.ready).length;
     <Font family="Hanken Grotesk" src={hanken} weight="100 900" preload fallback={{ local: 'Arial', sizeAdjust: '98%' }} />
   </Fragment>
 
-  <header class="top">
-    <a class="top__brand" href="/"><Wordmark layout="inline" /></a>
-    <p class="top__label">Design lab</p>
+  <div class="shell">
+  <header class="bar">
+    <div class="bar__row">
+      <h1 class="brand">
+        <a href="/"><Wordmark layout="inline" /></a>
+      </h1>
+      <p class="lab">Design lab</p>
+    </div>
   </header>
 
-  <main id="main">
-    <section class="opening" aria-labelledby="title">
-      <div class="opening__mark" aria-hidden="true"><DeltaMark /></div>
-      <div class="opening__text">
-        <h1 id="title">Eight designs, one practice</h1>
-        <p class="opening__lead">
-          Each design below is a single page built from the same words and the same mark. Each opens the same way: the delta draws,
-          the name moves to the corner, and the seven ends of the delta become the way around the page.
-        </p>
-        <dl class="opening__facts">
-          <div>
-            <dt>Ready to open</dt>
-            <dd>{readyCount} of {designs.length}</dd>
-          </div>
-          <div>
-            <dt>Screens</dt>
-            <dd>Built for phones first, checked from 320 px wide to 2560 px wide</dd>
-          </div>
-          <div>
-            <dt>The intro</dt>
-            <dd>Plays once per visit. The footer of each design has a link to replay it</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
+  <div class="runway">
+    <div class="mark" aria-hidden="true"><DeltaMark /></div>
+  </div>
 
+  <main id="main">
     <ol class="designs" role="list">
       {
         entries.map(({ design, n, desktop, phone, accent }) => (
@@ -163,6 +146,7 @@ const readyCount = designs.filter((d) => d.ready).length;
     <p>Alluvial Strategy is a working name on a design preview. Nothing here is a public site.</p>
     <p>The earlier RevolutAIn previews are no longer published here.</p>
   </footer>
+  </div>
 </BaseLayout>
 
 <style is:global>
@@ -175,35 +159,117 @@ const readyCount = designs.filter((d) => d.ready).length;
     --font-text: 'Hanken Grotesk', 'Hanken Grotesk Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --wm-cap: 0.68rem;
   }
+
+  /* 1 is the settled header. Scroll animation eases it from 0 only while motion is allowed. */
+  @property --migrate {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+  }
 </style>
 
 <style>
-  .top,
-  main,
-  .bottom {
-    max-width: var(--page-max);
-    margin-inline: auto;
-    padding-inline: var(--gutter-left) var(--gutter-right);
+  /* Settled page: titles sit in the sticky bar (wordmark left, Design lab right) and the
+     delta is in normal flow so it can scroll away. Motion, below, pulls the titles back
+     under an enlarged mark until the visitor scrolls. */
+  .shell {
+    --mark: min(62vw, 34svh, 22rem);
+    --mark-h: calc(var(--mark) * 433 / 440);
+    --titles: 4.75rem;
+    --stack: calc(var(--mark-h) + var(--titles));
+    --mark-top: max(calc(var(--header-h) + 0.75rem), calc((100svh - var(--stack)) / 2));
   }
-  .top {
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     container-type: inline-size;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0 var(--space-m);
+    width: 100%;
     min-height: var(--header-h);
+    padding: 0.25rem max(var(--gutter-right), calc((100% - var(--page-max)) / 2 + var(--gutter-right)))
+      0.25rem max(var(--gutter-left), calc((100% - var(--page-max)) / 2 + var(--gutter-left)));
     padding-top: max(0.25rem, env(safe-area-inset-top, 0px));
+    background: var(--ground);
   }
-  .top__brand {
-    /* The wordmark is sized in rem; with enlarged text it gives way to the width of the screen
-       (it is 22.2 cap heights wide), and the label wraps under it. */
-    --wm-cap: min(0.68rem, 100cqi / 22.2);
-    display: inline-flex;
+  .bar__row {
+    /* Prefer the same cap the old header used (0.68rem). Give the rest of the bar to
+       Design lab, and only shrink the wordmark when that label would have no room. */
+    --wm-cap: min(0.68rem, 58cqi / 22.2);
+    --wm-w: calc(var(--wm-cap) * 22.2);
+    --aim: min(100cqi - 1.5rem, max(var(--mark), 16rem));
+    --open-scale: max(1, var(--aim) / var(--wm-w));
+    --wm-ink: calc(var(--wm-cap) * 1.04 * var(--open-scale));
+    /* The label can wrap to two lines in a narrow corner. Size the drop for that, so the
+       second line does not sit on the wordmark when both are centred. */
+    --brand-drop: calc(var(--mark-top) + var(--mark-h) + 0.7rem + var(--wm-ink) / 2 - var(--header-h) / 2);
+    --lab-drop: calc(var(--brand-drop) + var(--wm-ink) / 2 + 0.5rem + var(--step--1) * 1.15);
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    column-gap: 0.75rem;
     align-items: center;
     min-height: 2.75rem;
   }
-  .top__label,
+  .brand {
+    min-width: 0;
+    justify-self: start;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .brand a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .lab {
+    justify-self: end;
+    max-width: 100%;
+    margin: 0;
+    font-size: var(--step--1);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 0.1em;
+    text-align: end;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--muted);
+  }
+
+  .runway {
+    margin-top: calc(-1 * var(--header-h));
+    padding-top: calc(var(--header-h) + var(--space-l));
+    padding-bottom: var(--space-xl);
+  }
+  .mark {
+    --delta-stroke: 4;
+    width: min(14rem, 58vw, 36svh);
+    margin-inline: auto;
+  }
+  .mark :global(.delta-mark) {
+    width: 100%;
+    height: auto;
+  }
+
+  main,
+  .bottom {
+    position: relative;
+    z-index: 1;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter-left) var(--gutter-right);
+    background: var(--ground);
+  }
+  .designs {
+    padding-top: calc(var(--header-h) + var(--space-m));
+  }
+
   dt,
   .design__pending {
     font-size: var(--step--1);
@@ -211,39 +277,6 @@ const readyCount = designs.filter((d) => d.ready).length;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
-  }
-
-  .opening {
-    display: grid;
-    gap: var(--space-l);
-    padding-block: var(--space-xl) var(--space-2xl);
-  }
-  .opening__mark {
-    --delta-stroke: 4;
-    width: min(9rem, 38vw);
-  }
-  h1 {
-    font-size: var(--step-5);
-    font-weight: 300;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-  .opening__lead {
-    max-width: 40rem;
-    margin-top: var(--space-m);
-    font-size: var(--step-1);
-    line-height: 1.4;
-    text-wrap: pretty;
-  }
-  .opening__facts {
-    display: grid;
-    gap: var(--space-s) var(--space-xl);
-    margin-top: var(--space-l);
-  }
-  .opening__facts dd {
-    max-width: 22rem;
-    margin-top: 0.125rem;
   }
 
   .design {
@@ -389,7 +422,7 @@ const readyCount = designs.filter((d) => d.ready).length;
     h2 a:hover {
       color: var(--accent);
     }
-    .design__open a {
+    html.motion-ok .design__open a {
       transition: background-color 0.2s ease;
     }
     .design__open a:hover {
@@ -397,23 +430,59 @@ const readyCount = designs.filter((d) => d.ready).length;
     }
   }
 
-  @media (min-width: 40rem) {
-    .opening {
-      grid-template-columns: auto 1fr;
-      column-gap: var(--space-2xl);
-      align-items: start;
-    }
-    .opening__facts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
   @media (min-width: 60rem) {
     .design {
-      grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1.15fr);
+      grid-template-columns: minmax(0, 4rem) minmax(0, 1fr) minmax(0, 1.15fr);
     }
     .design__shots {
       position: sticky;
-      top: var(--space-l);
+      top: calc(var(--header-h) + var(--space-m));
+      z-index: 1;
+    }
+  }
+
+  /* Scroll moves --migrate from 0 (titles under the mark) to 1 (titles in the corners).
+     Without this support, or without motion-ok, --migrate stays 1 and the settled header shows. */
+  @supports (animation-timeline: scroll()) {
+    @keyframes lab-migrate {
+      from {
+        --migrate: 0;
+      }
+      to {
+        --migrate: 1;
+      }
+    }
+    html.motion-ok .shell {
+      animation: lab-migrate linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0svh 32svh;
+    }
+    html.motion-ok .runway {
+      height: 100svh;
+      margin-top: calc(-1 * var(--header-h));
+      padding-top: var(--mark-top);
+      padding-bottom: 0;
+      box-sizing: border-box;
+    }
+    html.motion-ok .mark {
+      --delta-stroke: 3;
+      position: sticky;
+      top: var(--mark-top);
+      width: var(--mark);
+    }
+    /* Slide out from under the mark first, then rise into the corners, so the
+       titles do not travel across the middle of the delta. */
+    html.motion-ok .brand a {
+      translate: calc((50cqi - 50%) * (1 - min(1, var(--migrate) / 0.42)))
+        calc(var(--brand-drop) * (1 - max(0, (var(--migrate) - 0.42) / 0.58)));
+    }
+    html.motion-ok .brand :global(.wordmark) {
+      transform-origin: center center;
+      scale: calc(1 + (var(--open-scale) - 1) * (1 - min(1, var(--migrate) / 0.42)));
+    }
+    html.motion-ok .lab {
+      translate: calc((50% - 50cqi) * (1 - min(1, var(--migrate) / 0.42)))
+        calc(var(--lab-drop) * (1 - max(0, (var(--migrate) - 0.42) / 0.58)));
     }
   }
 </style>

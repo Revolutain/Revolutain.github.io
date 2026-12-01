@@ -1,0 +1,1410 @@
+/*
+  Working Models.
+  Stone ground, ink text, slate labels, oxblood for the mark and links, ochre only for what is
+  live in a model: the figure that just changed, the path that was chosen.
+  Instrument Sans for headings and interface, Source Serif 4 for prose, IBM Plex Mono for figures,
+  inputs, and labels.
+
+  Phone first: one column, each model directly under the prose it belongs to, nothing sticky.
+  From 64rem: a prose column and a model column, and the model stays in view while its prose is
+  read. From 80rem: side heads hang in a left rail, so every paragraph shares one edge.
+*/
+:root {
+  --ground: #efeae3;
+  --ink: #1c1a18;
+  --muted: #54606b;
+  --accent: #6e1f2b;
+  --on-accent: #efeae3;
+  --ochre: #b8862f;
+  /* Two tints of the ground for things that can be used: the panel and the field in it. Ochre
+     reaches 3:1 on both, which it does not on stone. */
+  --paper: #faf8f4;
+  --field: #fffdf9;
+  --line: color-mix(in srgb, var(--muted) 30%, var(--ground));
+  --font-display: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-text: 'Source Serif 4', 'Source Serif 4 Fallback', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Mono labels: 12.5 px. */
+  --label: 0.78125rem;
+  --delta-stroke: 2.6;
+  --delta-number-display: block;
+  --wm-cap: 0.66rem;
+}
+
+body {
+  line-height: 1.6;
+  font-variant-numeric: lining-nums;
+}
+
+h1,
+h2,
+h3,
+h4,
+.site-header,
+.menu-dialog,
+.delta-labels,
+.button,
+.text-link,
+.btn,
+.model,
+.fig__caption,
+.sec__sub,
+.foot,
+.intro-skip,
+.skip-link {
+  font-family: var(--font-display);
+}
+
+.strip,
+.hero__status,
+.sec__tag,
+.delta-label__n,
+.model__bar,
+.response,
+.foot__meta {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+html:not(.js) .needs-js,
+html.js .no-js {
+  display: none;
+}
+
+.lead {
+  font-size: var(--step-1);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+p {
+  text-wrap: pretty;
+  hanging-punctuation: first;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.button,
+.contact-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--ground);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--muted);
+  border-radius: 2px;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .text-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .button:hover,
+  .contact-form__submit:hover {
+    background: var(--accent);
+  }
+  .btn:hover {
+    border-color: var(--ink);
+    background: var(--field);
+  }
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  border-bottom: 1px solid var(--line);
+}
+.site-menu a,
+.menu-button {
+  font-weight: 500;
+}
+
+/* ---------- Opening screen: the index on the right, the claim on the left ---------- */
+.hero {
+  padding: var(--space-s) var(--gutter-right) var(--space-2xl) var(--gutter-left);
+  /* The intro's wordmark slot is wider than the mark; it must not widen the page. */
+  overflow: clip;
+}
+.hero__grid {
+  max-width: 40rem;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: var(--space-s);
+  padding-bottom: 0.4375rem;
+  border-bottom: 1px solid var(--line);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.strip span:first-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+.delta-labels a {
+  font-weight: 500;
+}
+.delta-label__n {
+  letter-spacing: 0;
+}
+.hero__copy {
+  margin-top: var(--space-xl);
+}
+.hero__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.25rem;
+}
+.hero__status li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.hero__status li::before {
+  content: '';
+  flex: none;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  background: var(--muted);
+}
+h1 {
+  margin-top: var(--space-m);
+  font-size: var(--step-5);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h1 span {
+  display: block;
+}
+.hero__lead {
+  max-width: 36rem;
+  margin-top: var(--space-l);
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
+  margin-top: var(--space-l);
+}
+
+/* ---------- Sections ---------- */
+.sections {
+  padding: 0 var(--gutter-right) 0 var(--gutter-left);
+}
+.sec {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-bottom: var(--space-2xl);
+}
+.sec__rule {
+  display: block;
+  height: 1px;
+  margin-bottom: var(--space-l);
+  background: var(--ink);
+}
+.sec__tag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+}
+.sec__n {
+  color: var(--ink);
+  font-weight: 500;
+}
+.sec[data-current] .sec__n {
+  color: var(--accent);
+}
+h2 {
+  margin-top: var(--space-2xs);
+  font-size: var(--step-4);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.sec__sub {
+  margin-top: var(--space-xs);
+  font-size: var(--step-1);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.pair__prose > * + * {
+  margin-top: var(--space-l);
+}
+.block__label {
+  margin-bottom: var(--space-xs);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.block__body > * + * {
+  margin-top: var(--space-s);
+}
+
+/* Lists in the prose: a small square, the mark of an item on a parts list. */
+.items li {
+  position: relative;
+  padding-left: 1.125rem;
+}
+.items li + li {
+  margin-top: 0.5rem;
+}
+.items li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(0.8em - 0.15625rem);
+  width: 0.3125rem;
+  height: 0.3125rem;
+  background: var(--muted);
+}
+
+/* The engagement terms as a checklist: every box is ticked, because every term is standard. */
+.checks li {
+  position: relative;
+  padding-left: 1.75rem;
+}
+.checks li + li {
+  margin-top: 0.625rem;
+}
+.checks li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(0.8em - 0.4375rem);
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--ink);
+}
+.checks li::after {
+  content: '';
+  position: absolute;
+  left: 0.3125rem;
+  top: calc(0.8em - 0.3125rem);
+  width: 0.25rem;
+  height: 0.5rem;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 42deg;
+}
+
+.terms {
+  display: grid;
+  gap: var(--space-s);
+}
+.terms dt,
+.terms h4 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.terms--numbered li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.5rem;
+}
+.terms__n,
+.order__n,
+.rules__n,
+.q__n {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.8;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.terms__n {
+  grid-row: span 2;
+}
+
+/* The three stages, in the order they happen. */
+.order {
+  margin-top: var(--space-m);
+  border-top: 1px solid var(--line);
+}
+.order li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.order__n {
+  grid-row: span 3;
+}
+.order h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.order__when {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  color: var(--muted);
+}
+.order__sum {
+  margin-top: 0.25rem;
+}
+
+/* ---------- The model column ---------- */
+.pair__model {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-m);
+  margin-top: var(--space-xl);
+}
+.fig {
+  min-width: 0;
+}
+.fig__caption {
+  max-width: 34rem;
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* One frame for everything in the model column. A sheet is a hairline box on the page ground.
+   A working model is the same box on paper, with a filled mark: paper means it can be used. */
+.model {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  line-height: 1.45;
+  container-type: inline-size;
+}
+.model--live {
+  border-color: var(--muted);
+  background: var(--paper);
+}
+.model__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.5625rem 1rem;
+  border-bottom: 1px solid var(--line);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.model__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+.model__mark {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--muted);
+}
+.model--live .model__mark {
+  border-color: var(--ink);
+  background: var(--ochre);
+}
+.model__body {
+  padding: 1rem;
+}
+.model__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.model__intro {
+  margin-top: 0.375rem;
+  color: var(--muted);
+}
+.model__foot {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+.model__note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.model__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Sheets: label and value, like the first page of a datasheet. */
+.spec > div {
+  padding: 0.625rem 1rem;
+}
+.spec > div + div {
+  border-top: 1px solid var(--line);
+}
+.spec dt {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.6;
+  color: var(--muted);
+}
+.spec--names dt {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.spec--names dd {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.6;
+  color: var(--muted);
+}
+.rules {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.rules li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.rules li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.formats li {
+  padding: 0.875rem 1rem;
+}
+.formats li + li {
+  border-top: 1px solid var(--line);
+}
+.formats h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.formats__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin-top: 0.125rem;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.6;
+  color: var(--muted);
+}
+.formats__meta span + span::before {
+  content: '/';
+  margin-right: 0.5rem;
+  color: var(--line);
+}
+.formats__sum {
+  margin-top: 0.375rem;
+  font-family: var(--font-text);
+  line-height: 1.5;
+}
+
+/* ---------- Fields, shared by the estimator and the contact form ---------- */
+.num,
+.field {
+  min-width: 0;
+}
+.num {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+}
+.num label,
+.field label {
+  display: block;
+  align-self: end;
+  margin-bottom: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.num input,
+.field input,
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 2px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  /* 16 px or more, so iOS does not zoom the page when a field takes focus. */
+  font-size: max(1rem, var(--step-0));
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.num input {
+  font-weight: 500;
+}
+.num input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+  opacity: 1;
+}
+.num input:focus-visible,
+.field :focus-visible {
+  outline-offset: 1px;
+}
+.num input[aria-invalid='true'],
+.field [aria-invalid='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.num__hint {
+  min-height: 1.5em;
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.num__hint[data-error],
+.field__error {
+  color: var(--accent);
+}
+
+/* ---------- Model 1: the task-cost estimator ---------- */
+.est__fields {
+  display: grid;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+.est__flag {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--ochre);
+  background: var(--field);
+  font-size: 0.875rem;
+}
+/* The readout: a two-line ledger, figures ranged right in tabular mono so they do not jitter. */
+.est__out {
+  display: grid;
+  margin-top: 0.875rem;
+  border-top: 1px solid var(--ink);
+}
+.led {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.5rem 0 0.625rem;
+  border-bottom: 1px solid var(--line);
+}
+.led__label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.led__note {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  font-weight: 400;
+  color: var(--muted);
+}
+.led__value {
+  position: relative;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--step-3);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.led__value[data-live] {
+  color: var(--ink);
+}
+.led__value[data-size='m'] {
+  font-size: var(--step-2);
+}
+.led__value[data-size='s'] {
+  font-size: var(--step-0);
+  letter-spacing: 0;
+}
+/* The live figure is underlined in ochre, and washed with it for a moment when it changes. */
+.led__num {
+  position: relative;
+  box-shadow: 0 2px 0 var(--line);
+}
+.led__value[data-live] .led__num {
+  box-shadow: 0 2px 0 var(--ochre);
+}
+.led__wash {
+  position: absolute;
+  inset: 0 -0.25rem;
+  background: var(--ochre);
+  opacity: 0;
+}
+.est__work {
+  display: grid;
+  gap: 0.125rem;
+  margin-top: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.5;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.est__work dt {
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.est__share {
+  display: grid;
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+.bar {
+  margin-top: 0.375rem;
+}
+.bar__track {
+  position: relative;
+  display: block;
+  height: 0.75rem;
+  border: 1px solid var(--muted);
+  background: var(--field);
+  overflow: hidden;
+}
+.bar[data-on] .bar__track {
+  background: color-mix(in srgb, var(--muted) 24%, var(--field));
+}
+.bar__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ochre);
+  transform-origin: 0 50%;
+  scale: var(--share, 0) 1;
+}
+html.motion-ok .bar__fill {
+  transition: scale 0.55s var(--ease-out);
+}
+/* A rule under the bar, ticked every ten percent. */
+.bar__scale {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.4375rem;
+  background: linear-gradient(to right, var(--muted) 1px, transparent 1px) 0 0 / calc((100% - 1px) / 10) 0.25rem repeat-x;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.est__split {
+  display: grid;
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+}
+.split {
+  display: grid;
+  align-content: start;
+  gap: 0.0625rem;
+}
+.split__k {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.split__k::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--muted);
+  background: color-mix(in srgb, var(--muted) 24%, var(--field));
+}
+.split--removed .split__k::before {
+  border-color: var(--ink);
+  background: var(--ochre);
+}
+.split__v {
+  font-family: var(--font-mono);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.split[data-live] .split__v {
+  color: var(--ink);
+}
+.split .split__v--cost {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.split__v--cost:empty {
+  display: none;
+}
+
+/* ---------- Model 2: where to start ---------- */
+/* The drawing: a bracket tree read left to right. Every part is placed by percentage inside
+   .tree__lines, whose height is set by the four rows of labels, so it holds at any size. */
+.tree__plot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.625rem;
+  margin-top: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.2;
+  color: var(--muted);
+}
+.tree__heads {
+  position: relative;
+  height: 1.5em;
+}
+.tree__heads span {
+  position: absolute;
+  left: var(--x);
+  translate: -50% 0;
+}
+.tree__lines {
+  position: relative;
+  grid-column: 1;
+  grid-row: 2;
+}
+.tree__ends {
+  display: grid;
+  grid-column: 2;
+  grid-row: 2;
+  grid-template-rows: repeat(4, minmax(2.3em, 1fr));
+}
+.tree__ends li {
+  display: flex;
+  align-items: center;
+}
+.tree__ends li[data-on] {
+  color: var(--ink);
+  font-weight: 500;
+}
+.seg {
+  --seg: color-mix(in srgb, var(--muted) 55%, var(--paper));
+  position: absolute;
+  background: var(--seg);
+}
+.seg--h {
+  left: var(--x1);
+  top: calc(var(--y) - 0.5px);
+  width: calc(var(--x2) - var(--x1));
+  height: 1px;
+}
+.seg--v {
+  left: calc(var(--x) - 0.5px);
+  top: var(--y1);
+  width: 1px;
+  height: calc(var(--y2) - var(--y1));
+}
+/* The chosen path: three pixels of ochre over the hairline, squared at the corners. */
+.seg::after {
+  content: '';
+  position: absolute;
+  background: var(--ochre);
+}
+.seg--h::after {
+  inset: -1px -1.5px;
+  transform-origin: 0 50%;
+  scale: 0 1;
+}
+.seg--v::after {
+  inset: -1.5px -1px;
+  transform-origin: 50% 0;
+  scale: 1 0;
+}
+.seg--from-bottom::after {
+  transform-origin: 50% 100%;
+}
+.seg[data-on]::after {
+  scale: 1 1;
+}
+.node {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 0.6875rem;
+  height: 0.6875rem;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: var(--paper);
+  translate: -50% -50%;
+}
+.node::after {
+  content: '';
+  position: absolute;
+  inset: 0.5px;
+  border-radius: 50%;
+  background: var(--ochre);
+  scale: 0;
+}
+.node[data-on] {
+  border-color: var(--ink);
+}
+.node[data-on]::after {
+  scale: 1;
+}
+/* Drawn in order: each part waits its turn, and a part that leaves the path goes at once. */
+html.motion-ok .seg::after,
+html.motion-ok .node::after {
+  transition: scale 0.16s var(--ease-out);
+}
+html.motion-ok .seg[data-on]::after {
+  transition: scale 0.2s calc(var(--d) * 150ms) var(--ease-in-out);
+}
+html.motion-ok .node[data-on]::after {
+  transition: scale 0.25s 450ms var(--ease-out);
+}
+.tree__caption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.q {
+  min-width: 0;
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.q legend {
+  padding: 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.q__n {
+  margin-right: 0.375rem;
+}
+.q__opts {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 2px;
+  background: var(--field);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.opt:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+/* The radio is drawn like a node of the tree: a ring, filled with ochre once chosen. */
+.opt input {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: var(--paper);
+  appearance: none;
+  cursor: pointer;
+}
+.opt input::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--ochre);
+  scale: 0;
+}
+.opt input:checked {
+  border-color: var(--ink);
+}
+.opt input:checked::before {
+  scale: 1;
+}
+html.motion-ok .opt input::before {
+  transition: scale 0.18s var(--ease-out);
+}
+html.motion-ok .q--second:not([hidden]),
+html.motion-ok .res__in {
+  animation: wm-arrive 0.35s var(--ease-out) both;
+}
+@keyframes wm-arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+}
+
+.res {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ink);
+}
+.res__head {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.res__live {
+  min-height: 8.5rem;
+}
+.res__wait {
+  color: var(--muted);
+}
+.res__text {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.res__steps {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+.res__link {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 3.25rem;
+  padding: 0.375rem 2rem 0.375rem 0.75rem;
+  border: 1px solid var(--ink);
+  border-left: 3px solid var(--ochre);
+  border-radius: 2px;
+  background: var(--field);
+  text-decoration: none;
+}
+/* A chevron: the result is a way to go, not only a statement. */
+.res__link::after {
+  content: '';
+  position: absolute;
+  right: 0.9375rem;
+  top: 50%;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: solid var(--ink);
+  border-width: 1.5px 1.5px 0 0;
+  translate: 0 -50%;
+  rotate: 45deg;
+}
+.res__k {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  color: var(--muted);
+}
+.res__t {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.res__reset {
+  justify-self: start;
+}
+@media (hover: hover) {
+  .opt:hover {
+    border-color: var(--ink);
+  }
+  .res__link:hover .res__t {
+    text-decoration-thickness: 2px;
+  }
+}
+.tree__static {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.tree__q {
+  font-weight: 600;
+}
+.tree__a {
+  font-weight: 500;
+}
+.tree__list {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--muted);
+}
+
+/* ---------- Partners ---------- */
+.people {
+  margin-top: var(--space-xl);
+}
+.person {
+  padding-top: var(--space-l);
+  border-top: 1px solid var(--line);
+}
+.person + .person {
+  margin-top: var(--space-xl);
+}
+.person__role {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.person__name {
+  margin-top: 0.125rem;
+  font-size: var(--step-2);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.person__sheet {
+  min-width: 0;
+  margin-top: var(--space-m);
+}
+.person__card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+}
+.person__card img {
+  flex: none;
+  width: 6.5rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 1px;
+  filter: grayscale(1) contrast(1.05);
+}
+.person__creds {
+  flex: 1 1 9rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.5;
+}
+.person__creds li {
+  padding: 0.3125rem 0;
+}
+.person__creds li + li {
+  border-top: 1px solid var(--line);
+}
+.person__creds li:first-child {
+  padding-top: 0;
+}
+.person__bio {
+  margin-top: var(--space-m);
+}
+
+/* ---------- Contact ---------- */
+.contact-form {
+  display: grid;
+  gap: 0.875rem;
+}
+.field textarea {
+  resize: vertical;
+}
+.field__error {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+}
+.contact-form__submit {
+  justify-self: start;
+}
+.contact-form__note:empty {
+  display: none;
+}
+.contact-form__note {
+  padding: 0.625rem 0.75rem;
+  border-left: 3px solid var(--ochre);
+  background: var(--field);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Footer ---------- */
+.foot {
+  padding: 0 var(--gutter-right) max(var(--space-xl), env(safe-area-inset-bottom, 0px)) var(--gutter-left);
+  font-size: var(--step--1);
+}
+.foot__inner {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-s);
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--ink);
+}
+.foot .wordmark {
+  --wm-cap: 1rem;
+  align-items: flex-start;
+  margin-bottom: var(--space-xs);
+}
+.foot__line {
+  max-width: 40rem;
+  color: var(--muted);
+}
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+/* ---------- Room inside a model ---------- */
+@container (min-width: 20rem) {
+  .est__split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 24rem) {
+  .spec > div {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: baseline;
+  }
+  .spec--names > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Two fields to a row only when the model is wider than any phone. */
+@container (min-width: 27rem) {
+  .model__body {
+    padding: 1.25rem;
+  }
+  .model__bar {
+    padding-inline: 1.25rem;
+  }
+  .spec > div,
+  .formats li {
+    padding-inline: 1.25rem;
+  }
+  .person__card {
+    padding: 1.25rem;
+  }
+  .est__fields,
+  .q__opts,
+  .res__steps,
+  .contact-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .num--share input {
+    max-width: 11rem;
+  }
+  .field,
+  .contact-form__submit,
+  .contact-form__note {
+    grid-column: 1 / -1;
+  }
+  .field--half {
+    grid-column: auto;
+  }
+  .model__foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+/* ---------- Two columns: prose, and a model that stays in view ---------- */
+@media (min-width: 64rem) {
+  :root {
+    /* The px floors are the same size as the rem floors at the default root font. A rem floor
+       doubles when text is at 200 percent, while the media query stays put, and the column
+       then wider than the screen. */
+    --model-w: min(32rem, max(36vw, 488px));
+    --col-gap: min(5rem, max(4vw, 40px));
+  }
+  .hero__grid,
+  .sec,
+  .foot__inner {
+    max-width: 85rem;
+  }
+  .hero {
+    padding-top: var(--space-l);
+  }
+  .hero__grid,
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--model-w);
+    column-gap: var(--col-gap);
+  }
+  .hero__grid {
+    align-items: center;
+  }
+  .hero__index {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .hero__copy {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 4.4vw, 4rem);
+  }
+  .pair {
+    align-items: start;
+  }
+  .pair__model {
+    margin-top: 0;
+  }
+  .person {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--model-w);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'role sheet'
+      'name sheet'
+      'bio sheet';
+    column-gap: var(--col-gap);
+    align-items: start;
+  }
+  .person__role {
+    grid-area: role;
+  }
+  .person__name {
+    grid-area: name;
+  }
+  .person__sheet {
+    grid-area: sheet;
+    margin-top: 0;
+  }
+  .person__bio {
+    grid-area: bio;
+  }
+
+  /* The intro draws the mark in the middle of the screen, as every design does. When the
+     wordmark leaves for the header, the mark moves aside to the model column. */
+  html.intro .hero .delta-nav {
+    animation: wm-aside var(--intro-move-dur) var(--intro-move) cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+  @keyframes wm-aside {
+    from {
+      translate: calc(var(--model-w) / 2 - 50cqi) 0;
+    }
+  }
+}
+/* Sticky only when the screen is tall enough to show a whole instrument under the header. */
+@media (min-width: 64rem) and (min-height: 50rem) {
+  .pair__model--sticky,
+  .person__sheet {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-m));
+  }
+}
+
+/* ---------- Wide: side heads hang in a rail ---------- */
+@media (min-width: 80rem) {
+  :root {
+    --rail: min(9rem, max(10vw, 120px));
+    --rail-gap: min(2rem, 2.5vw);
+  }
+  .block {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    column-gap: var(--rail-gap);
+  }
+  .block__label {
+    grid-column: 1;
+    margin-bottom: 0;
+    font-size: 0.9375rem;
+    /* The same line box as the prose beside it, so first lines share a baseline. */
+    line-height: calc(1.6 * var(--step-0));
+    letter-spacing: 0;
+  }
+  .block--head .block__label {
+    display: grid;
+    align-content: start;
+    padding-top: 0.25rem;
+    line-height: 1.5;
+  }
+  .block__body {
+    grid-column: 2;
+    max-width: 36rem;
+  }
+  h2 {
+    margin-top: 0;
+  }
+  .person {
+    grid-template-columns: var(--rail) var(--rail-gap) minmax(0, 1fr) var(--col-gap) var(--model-w);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'role . name . sheet'
+      'role . bio . sheet';
+    column-gap: 0;
+  }
+  .person__role {
+    padding-top: 0.5rem;
+  }
+  .person__name {
+    margin-top: 0;
+  }
+  .person__name,
+  .person__bio {
+    max-width: 36rem;
+  }
+}

@@ -1,0 +1,22 @@
+---
+// A static sheet for the model column: the facts of a section set as a small specification.
+// It shares the frame of the two working models (a mono bar, a hairline box) but sits on the page
+// ground with a hollow mark, so only the things that respond look live.
+interface Props {
+  /** Left of the bar: what kind of sheet this is. */
+  kicker: string;
+  /** Right of the bar: what it describes. */
+  name: string;
+  class?: string;
+}
+
+const { kicker, name, class: className } = Astro.props;
+---
+
+<div class:list={['model', 'model--sheet', className]} data-reveal>
+  <div class="model__bar">
+    <span class="model__kicker"><span class="model__mark" aria-hidden="true"></span>{kicker}</span>
+    <span class="model__name">{name}</span>
+  </div>
+  <slot />
+</div>

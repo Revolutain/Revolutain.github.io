@@ -1,0 +1,215 @@
+---
+// Model 2: "Where to start", a two-question decision tree.
+//
+// Every engagement starts with the diagnostic (site.ts), so every outcome says so and then names
+// the part most likely to follow. The drawing is a small bracket tree made of CSS segments placed
+// by percentage, so it keeps its shape at any width and any text size; tree.ts marks the segments
+// on the chosen path and the stylesheet draws them in ochre, in order.
+//
+// The radios are not inside a <form>. Without script the questions are written out as a list.
+import { labels } from '../../content/site';
+import { tree as m, type SectionTarget } from './models';
+
+// Geometry, in percent of the plot. Leaves sit at the centres of four equal rows.
+const X = { root: 8, fork1: 30, mid: 52, fork2: 74, leaf: 95 };
+const leafY: Record<SectionTarget, number> = { diagnose: 12.5, build: 37.5, train: 62.5, sustain: 87.5 };
+const midY = { a: 25, b: 75 };
+
+interface Seg {
+  dir: 'h' | 'v';
+  /** h: x1, x2, y. v: x, y1, y2. */
+  at: [number, number, number];
+  /** Answers that put this segment on the path. Empty means always on. */
+  when: string;
+  /** Order in which it draws within its stage. */
+  step: number;
+  /** v only: the end it grows from. */
+  from?: 'top' | 'bottom';
+}
+
+const [q1, ...seconds] = m.questions;
+const segs: Seg[] = [
+  { dir: 'h', at: [0, X.root, 50], when: '', step: 0 },
+  { dir: 'h', at: [X.root, X.fork1, 50], when: 'a b', step: 0 },
+  { dir: 'v', at: [X.fork1, midY.a, 50], when: 'a', step: 1, from: 'bottom' },
+  { dir: 'v', at: [X.fork1, 50, midY.b], when: 'b', step: 1, from: 'top' },
+  { dir: 'h', at: [X.fork1, X.mid, midY.a], when: 'a', step: 2 },
+  { dir: 'h', at: [X.fork1, X.mid, midY.b], when: 'b', step: 2 },
+];
+for (const question of seconds) {
+  const y = midY[question.after as 'a' | 'b'];
+  const [up, down] = question.options.map((o) => o.value as SectionTarget);
+  segs.push(
+    { dir: 'h', at: [X.mid, X.fork2, y], when: `${up} ${down}`, step: 0 },
+    { dir: 'v', at: [X.fork2, leafY[up], y], when: up, step: 1, from: 'bottom' },
+    { dir: 'v', at: [X.fork2, y, leafY[down]], when: down, step: 1, from: 'top' },
+    { dir: 'h', at: [X.fork2, X.leaf, leafY[up]], when: up, step: 2 },
+    { dir: 'h', at: [X.fork2, X.leaf, leafY[down]], when: down, step: 2 },
+  );
+}
+const nodes = [
+  { x: X.root, y: 50, when: '' },
+  { x: X.mid, y: midY.a, when: 'a' },
+  { x: X.mid, y: midY.b, when: 'b' },
+  ...m.outcomes.map((o) => ({ x: X.leaf, y: leafY[o.id], when: o.id })),
+];
+
+const segStyle = (s: Seg) =>
+  s.dir === 'h' ? `--x1:${s.at[0]}%;--x2:${s.at[1]}%;--y:${s.at[2]}%;--d:${s.step}` : `--x:${s.at[0]}%;--y1:${s.at[1]}%;--y2:${s.at[2]}%;--d:${s.step}`;
+const outcome = (id: string) => m.outcomes.find((o) => o.id === id);
+---
+
+<figure class="fig" data-reveal>
+  <div class="model model--live tree" role="group" aria-labelledby="tree-title" data-tree>
+    <div class="model__bar">
+      <span class="model__kicker"><span class="model__mark" aria-hidden="true"></span>{m.kicker}</span>
+      <span class="model__name">{m.name}</span>
+    </div>
+
+    <div class="model__body">
+      <h3 class="model__title" id="tree-title">{m.title}</h3>
+      <p class="model__intro needs-js">{m.intro}</p>
+
+      <div class="tree__plot" aria-hidden="true">
+        <div class="tree__heads">
+          <span style={`--x:${X.fork1}%`}>1</span>
+          <span style={`--x:${X.fork2}%`}>2</span>
+        </div>
+        <div class="tree__lines">
+          {
+            segs.map((s) => (
+              <span
+                class:list={['seg', `seg--${s.dir}`, s.from && `seg--from-${s.from}`]}
+                style={segStyle(s)}
+                data-when={s.when || undefined}
+                data-on={s.when ? undefined : ''}
+              />
+            ))
+          }
+          {nodes.map((n) => <span class="node" style={`--x:${n.x}%;--y:${n.y}%`} data-when={n.when || undefined} data-on={n.when ? undefined : ''} />)}
+        </div>
+        <ol class="tree__ends" role="list">
+          {m.outcomes.map((o) => <li data-when={o.id}>{labels[o.id]}</li>)}
+        </ol>
+      </div>
+      <p class="tree__caption">{m.caption}</p>
+
+      <div class="tree__ask needs-js">
+        <fieldset class="q">
+          <legend>
+            <span class="q__n" aria-hidden="true">{q1.n}</span>
+            {q1.legend}
+          </legend>
+          <div class="q__opts">
+            {
+              q1.options.map((o) => (
+                <label class="opt">
+                  <input type="radio" name="wm-q1" value={o.value} autocomplete="off" />
+                  <span>{o.label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        {
+          seconds.map((question) => (
+            <fieldset class="q q--second" data-after={question.after} hidden>
+              <legend>
+                <span class="q__n" aria-hidden="true">
+                  {question.n}
+                </span>
+                {question.legend}
+              </legend>
+              <div class="q__opts">
+                {question.options.map((o) => (
+                  <label class="opt">
+                    <input type="radio" name={`wm-${question.id}`} value={o.value} autocomplete="off" />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))
+        }
+
+        <div class="res">
+          <p class="res__head">{m.result.heading}</p>
+          <div class="res__live" role="status" aria-live="polite" data-result>
+            <p class="res__wait">{m.result.waiting}</p>
+          </div>
+          <button class="btn res__reset" type="button" data-reset>{m.reset}</button>
+        </div>
+
+        <template data-outcome="">
+          <p class="res__wait">{m.result.waiting}</p>
+        </template>
+        {
+          m.outcomes.map((o) => (
+            <template data-outcome={o.id}>
+              <div class="res__in">
+                <p class="res__text">{o.text}</p>
+                <ol class="res__steps" role="list">
+                  <li>
+                    <a class="res__link" href="#diagnose">
+                      <span class="res__k">{m.result.first}</span>
+                      <span class="res__t">{labels.diagnose}</span>
+                    </a>
+                  </li>
+                  {o.id !== 'diagnose' && (
+                    <li>
+                      <a class="res__link" href={`#${o.id}`}>
+                        <span class="res__k">{m.result.then}</span>
+                        <span class="res__t">{labels[o.id]}</span>
+                      </a>
+                    </li>
+                  )}
+                </ol>
+              </div>
+            </template>
+          ))
+        }
+      </div>
+
+      <div class="tree__static no-js">
+        <p>{m.noScript}</p>
+        <p class="tree__q">
+          <span class="q__n" aria-hidden="true">{q1.n}</span>
+          {q1.legend}
+        </p>
+        <ul class="tree__list" role="list">
+          {
+            q1.options.map((first) => {
+              const second = seconds.find((question) => question.after === first.value);
+              return (
+                <li>
+                  <p class="tree__a">{first.label}</p>
+                  {second && (
+                    <>
+                      <p class="tree__q">
+                        <span class="q__n" aria-hidden="true">
+                          {second.n}
+                        </span>
+                        {second.legend}
+                      </p>
+                      <ul class="tree__list" role="list">
+                        {second.options.map((o) => (
+                          <li>
+                            <p class="tree__a">{o.label}</p>
+                            <p>{outcome(o.value)?.text}</p>
+                            <a class="text-link" href={`#${o.value}`}>
+                              {labels[o.value as SectionTarget]}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</figure>

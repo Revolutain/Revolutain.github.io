@@ -1,0 +1,258 @@
+---
+// Calling Card: the whole site is one engraved card. At rest there is one oxblood screen: the
+// delta in the middle, one sentence under it, and the details of a card set at its four corners
+// (wordmark, menu, the visitor's date and time, a short descriptor). Each label on the delta
+// opens its section as a panel: a sheet from the right on a wide screen, a full sheet on a phone.
+//
+// The seven sections are ordinary sections in the HTML, so without script they simply follow the
+// card down the page. The class "panels" (set in the head, before the first paint) turns them
+// into sheets; script.ts opens the one named by the URL hash.
+import monoFont from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import serifItalic from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import serifRoman from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+import { approach, build, contact, diagnose, footer, hero, meta, partners, sustain, train } from '../../content/site';
+import BaseLayout from '../../kit/BaseLayout.astro';
+import ContactForm from '../../kit/ContactForm.astro';
+import DeltaNav from '../../kit/DeltaNav.astro';
+import Font from '../../kit/Font.astro';
+import FooterBasics from '../../kit/FooterBasics.astro';
+import SiteHeader from '../../kit/SiteHeader.astro';
+import { designBySlug } from '../registry';
+import Panel from './Panel.astro';
+import './style.css';
+
+const design = designBySlug('calling-card');
+
+// Before the first paint: sections become panels only when script runs.
+const panelsOn = `document.documentElement.classList.add('panels')`;
+// Straight after the sections are parsed: a #section address shows its panel at once, with no
+// glimpse of the card first. script.ts takes over from this state.
+const openFromHash = `(function(){try{var p=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(p&&p.hasAttribute('data-panel')){p.dataset.open='still';document.documentElement.dataset.panel=p.id}}catch(e){}})()`;
+---
+
+<BaseLayout slug={design.slug} title={meta.title} description={meta.description} themeColor={design.themeColor} scheme={design.ground}>
+  <Fragment slot="head">
+    <Font family="Instrument Serif" src={serifRoman} weight="400" preload fallback={{ local: 'Georgia', sizeAdjust: '85%' }} />
+    <Font family="Instrument Serif" src={serifItalic} weight="400" style="italic" />
+    <Font family="Geist Mono" src={monoFont} weight="100 900" preload fallback={{ local: 'Courier New', sizeAdjust: '100%' }} />
+    <script is:inline set:html={panelsOn} />
+  </Fragment>
+
+  <SiteHeader />
+
+  <main id="main">
+    <section class="card" id="top" aria-labelledby="card-title">
+      <div class="card__mark">
+        <DeltaNav />
+        <h1 class="card__line" id="card-title" data-intro="late">
+          <span>{hero.titleLines[0]}</span>{' '}<span class="it">{hero.titleLines[1]}</span>
+        </h1>
+      </div>
+    </section>
+
+    <Panel id="diagnose" eyebrow={diagnose.eyebrow} title={diagnose.title}>
+      <p class="lead">{diagnose.lead}</p>
+      <dl class="facts">
+        {
+          diagnose.facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="block">
+        <h3>{diagnose.service}</h3>
+        <div class="pair">
+          <div>
+            <h4>{diagnose.whatWeDo.heading}</h4>
+            <ul class="items" role="list">
+              {diagnose.whatWeDo.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+          <div>
+            <h4>{diagnose.whatYouReceive.heading}</h4>
+            <ul class="items" role="list">
+              {diagnose.whatYouReceive.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel id="build" eyebrow={build.eyebrow} title={build.title}>
+      <p class="lead">{build.lead}</p>
+      <dl class="facts">
+        {
+          build.facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {
+        build.services.map((service) => (
+          <div class="block">
+            <h3>{service.name}</h3>
+            <p>{service.summary}</p>
+            <ul class="items items--short" role="list">
+              {service.points?.map((point) => <li>{point}</li>)}
+            </ul>
+          </div>
+        ))
+      }
+      <div class="block">
+        <h3>{build.principles.heading}</h3>
+        <p>{build.principles.lead}</p>
+        <ul class="items" role="list">
+          {build.principles.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </Panel>
+
+    <Panel id="train" eyebrow={train.eyebrow} title={train.title} sub={train.heading}>
+      <p class="lead">{train.lead}</p>
+      <ol class="formats" role="list">
+        {
+          train.formats.map((format) => (
+            <li>
+              <h3>{format.name}</h3>
+              <div class="formats__meta">
+                <span>{format.length}</span>
+                <span>{format.audience}</span>
+              </div>
+              <p>{format.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="block">
+        <h3>{train.fits.heading}</h3>
+        <dl class="facts facts--wide">
+          {
+            train.fits.items.map((fit) => (
+              <div>
+                <dt>{fit.name}</dt>
+                <dd>{fit.summary}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="block">
+        <h3>{train.action.heading}</h3>
+        <p>{train.action.summary}</p>
+        <a class="go" href={train.action.href}>{train.action.label}</a>
+      </div>
+    </Panel>
+
+    <Panel id="sustain" eyebrow={sustain.eyebrow} title={sustain.title}>
+      <p class="lead">{sustain.lead}</p>
+      <dl class="facts">
+        {
+          sustain.facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {
+        sustain.services.map((service) => (
+          <div class="block">
+            <h3>{service.name}</h3>
+            <p>{service.summary}</p>
+          </div>
+        ))
+      }
+    </Panel>
+
+    <Panel id="approach" eyebrow={approach.eyebrow} title={approach.title} sub={approach.heading}>
+      <p class="lead">{approach.lead}</p>
+      <div class="block">
+        <h3>{approach.commitments.heading}</h3>
+        <ol class="commitments" role="list">
+          {
+            approach.commitments.items.map((item) => (
+              <li>
+                <span class="commitments__n" aria-hidden="true">
+                  {item.n}
+                </span>
+                <h4>{item.name}</h4>
+                <p>{item.summary}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="block">
+        <h3>{approach.terms.heading}</h3>
+        <ul class="items" role="list">
+          {approach.terms.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </Panel>
+
+    <Panel id="partners" eyebrow={partners.eyebrow} title={partners.title} sub={partners.heading}>
+      <p class="lead">{partners.lead}</p>
+      <p>{partners.story}</p>
+      <ul class="people" role="list">
+        {
+          partners.people.map((person) => (
+            <li class="person">
+              <div class="person__top">
+                <div class="portrait">
+                  <img
+                    src={person.photo.src}
+                    width={person.photo.width}
+                    height={person.photo.height}
+                    alt={person.photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="person__id">
+                  <h3>{person.displayName}</h3>
+                  <div class="person__role">{person.role}</div>
+                </div>
+              </div>
+              <p>{person.bio}</p>
+              <ul class="person__creds" role="list">
+                {person.credentials.map((credential) => <li>{credential}</li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </Panel>
+
+    <Panel id="contact" eyebrow={contact.eyebrow} title={contact.title} sub={contact.heading}>
+      <p class="lead">{contact.lead}</p>
+      <div class="response">{contact.response}</div>
+      <ContactForm />
+      <div class="small-print">{footer.line}</div>
+    </Panel>
+  </main>
+  <script is:inline set:html={openFromHash} />
+
+  <footer class="edge" data-intro="late">
+    <div class="edge__when">
+      <span class="visually-hidden">Your date and time:</span>
+      <time data-clock><span data-clock-day></span>{' '}<span data-clock-date></span>{' '}<span data-clock-time></span></time>
+    </div>
+    <ul class="edge__what" role="list">
+      {hero.status.map((item) => <li>{item}</li>)}
+    </ul>
+    <div class="edge__links">
+      <FooterBasics />
+    </div>
+  </footer>
+</BaseLayout>
+
+<script>
+  import './script.ts';
+</script>

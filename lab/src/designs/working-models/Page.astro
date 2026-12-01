@@ -1,0 +1,446 @@
+---
+// Working Models: show, do not tell. Prose in a serif column on the left; on the right a model
+// column whose instrument stays in view while its prose is read. Two of the instruments work: a
+// task-cost estimator that multiplies only the numbers a visitor types (Diagnose), and a
+// two-question tree that suggests where to start (Approach). The other sections carry the same
+// idea in a lighter form: their facts set as small sheets in the model column.
+import mono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import mono500 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url';
+import sans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import serif from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
+import Wordmark from '../../brand/Wordmark.astro';
+import { approach, build, contact, diagnose, footer, hero, meta, partners, stages, sustain, train } from '../../content/site';
+import BaseLayout from '../../kit/BaseLayout.astro';
+import ContactForm from '../../kit/ContactForm.astro';
+import DeltaNav from '../../kit/DeltaNav.astro';
+import Font from '../../kit/Font.astro';
+import FooterBasics from '../../kit/FooterBasics.astro';
+import SiteHeader from '../../kit/SiteHeader.astro';
+import { designBySlug, designs } from '../registry';
+import Block from './Block.astro';
+import DecisionTree from './DecisionTree.astro';
+import Estimator from './Estimator.astro';
+import Sheet from './Sheet.astro';
+import './style.css';
+
+const design = designBySlug('working-models');
+---
+
+<BaseLayout slug={design.slug} title={meta.title} description={meta.description} themeColor={design.themeColor} scheme={design.ground}>
+  <Fragment slot="head">
+    <Font family="Instrument Sans" src={sans} weight="400 700" preload fallback={{ local: 'Arial', sizeAdjust: '103%' }} />
+    <Font family="Source Serif 4" src={serif} weight="200 900" preload fallback={{ local: 'Georgia', sizeAdjust: '108%' }} />
+    <Font family="IBM Plex Mono" src={mono400} weight="400" fallback={{ local: 'Courier New', sizeAdjust: '100%' }} />
+    <Font family="IBM Plex Mono" src={mono500} weight="500" />
+  </Fragment>
+
+  <SiteHeader />
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__grid">
+        <div class="hero__index">
+          <div class="strip" data-intro="late">
+            <span>Index</span>
+            <span>Seven sections</span>
+          </div>
+          <DeltaNav />
+        </div>
+        <div class="hero__copy" data-intro="late">
+          <ul class="hero__status" role="list">
+            {hero.status.map((item) => <li>{item}</li>)}
+          </ul>
+          <h1 id="hero-title">
+            <span>{hero.titleLines[0]}</span>
+            <span>{hero.titleLines[1]}</span>
+          </h1>
+          <p class="lead hero__lead">{hero.lead}</p>
+          <div class="hero__actions">
+            <a class="button" href={hero.primaryAction.href}>{hero.primaryAction.label}</a>
+            <a class="text-link" href={hero.secondaryAction.href}>{hero.secondaryAction.label}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sections" data-intro="late">
+      <section class="sec" id="diagnose" aria-labelledby="diagnose-title">
+        <span class="sec__rule" data-reveal="rule"></span>
+        <div class="pair">
+          <div class="pair__prose">
+            <div class="block block--head">
+              <p class="block__label sec__tag">
+                <span class="sec__n">01</span>
+                <span>{diagnose.eyebrow}</span>
+              </p>
+              <div class="block__body">
+                <h2 id="diagnose-title">{diagnose.title}</h2>
+              </div>
+            </div>
+            <Block>
+              <p class="lead">{diagnose.lead}</p>
+            </Block>
+            <Block label={diagnose.whatWeDo.heading}>
+              <ul class="items" role="list">
+                {diagnose.whatWeDo.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </Block>
+            <Block label={diagnose.whatYouReceive.heading}>
+              <ul class="items" role="list">
+                {diagnose.whatYouReceive.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </Block>
+          </div>
+          <div class="pair__model">
+            <Estimator />
+            <Sheet kicker="Sheet" name={diagnose.service}>
+              <dl class="spec">
+                {
+                  diagnose.facts.map((fact) => (
+                    <div>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </Sheet>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="build" aria-labelledby="build-title">
+        <span class="sec__rule" data-reveal="rule"></span>
+        <div class="pair">
+          <div class="pair__prose">
+            <div class="block block--head">
+              <p class="block__label sec__tag">
+                <span class="sec__n">02</span>
+                <span>{build.eyebrow}</span>
+              </p>
+              <div class="block__body">
+                <h2 id="build-title">{build.title}</h2>
+              </div>
+            </div>
+            <Block>
+              <p class="lead">{build.lead}</p>
+            </Block>
+            {
+              build.services.map((service) => (
+                <Block label={service.name}>
+                  <p>{service.summary}</p>
+                  <ul class="items" role="list">
+                    {service.points?.map((point) => (
+                      <li>{point}</li>
+                    ))}
+                  </ul>
+                </Block>
+              ))
+            }
+          </div>
+          <div class="pair__model pair__model--sticky">
+            <Sheet kicker="Sheet" name={build.title}>
+              <dl class="spec">
+                {
+                  build.facts.map((fact) => (
+                    <div>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </Sheet>
+            <Sheet kicker="Rules" name={build.title}>
+              <div class="model__body">
+                <h3 class="model__title">{build.principles.heading}</h3>
+                <p class="model__intro">{build.principles.lead}</p>
+                <ol class="rules" role="list">
+                  {
+                    build.principles.items.map((item, i) => (
+                      <li>
+                        <span class="rules__n" aria-hidden="true">
+                          {i + 1}
+                        </span>
+                        {item}
+                      </li>
+                    ))
+                  }
+                </ol>
+              </div>
+            </Sheet>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="train" aria-labelledby="train-title">
+        <span class="sec__rule" data-reveal="rule"></span>
+        <div class="pair">
+          <div class="pair__prose">
+            <div class="block block--head">
+              <p class="block__label sec__tag">
+                <span class="sec__n">03</span>
+                <span>{train.eyebrow}</span>
+              </p>
+              <div class="block__body">
+                <h2 id="train-title">{train.title}</h2>
+                <p class="sec__sub">{train.heading}</p>
+              </div>
+            </div>
+            <Block>
+              <p class="lead">{train.lead}</p>
+            </Block>
+            <Block label={train.fits.heading}>
+              <p>{train.fits.lead}</p>
+              <dl class="terms">
+                {
+                  train.fits.items.map((fit) => (
+                    <div>
+                      <dt>{fit.name}</dt>
+                      <dd>{fit.summary}</dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </Block>
+            <Block label={train.action.heading}>
+              <p>{train.action.summary}</p>
+              <a class="text-link" href={train.action.href}>{train.action.label}</a>
+            </Block>
+          </div>
+          <div class="pair__model">
+            <Sheet kicker="Formats" name={train.title}>
+              <ol class="formats" role="list">
+                {
+                  train.formats.map((format) => (
+                    <li>
+                      <h3>{format.name}</h3>
+                      <p class="formats__meta">
+                        <span>{format.length}</span>
+                        <span>{format.audience}</span>
+                      </p>
+                      <p class="formats__sum">{format.summary}</p>
+                    </li>
+                  ))
+                }
+              </ol>
+            </Sheet>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="sustain" aria-labelledby="sustain-title">
+        <span class="sec__rule" data-reveal="rule"></span>
+        <div class="pair">
+          <div class="pair__prose">
+            <div class="block block--head">
+              <p class="block__label sec__tag">
+                <span class="sec__n">04</span>
+                <span>{sustain.eyebrow}</span>
+              </p>
+              <div class="block__body">
+                <h2 id="sustain-title">{sustain.title}</h2>
+              </div>
+            </div>
+            <Block>
+              <p class="lead">{sustain.lead}</p>
+            </Block>
+            {
+              sustain.services.map((service) => (
+                <Block label={service.name}>
+                  <p>{service.summary}</p>
+                </Block>
+              ))
+            }
+          </div>
+          <div class="pair__model pair__model--sticky">
+            <Sheet kicker="Sheet" name={sustain.title}>
+              <dl class="spec">
+                {
+                  sustain.facts.map((fact) => (
+                    <div>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </Sheet>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="approach" aria-labelledby="approach-title">
+        <span class="sec__rule" data-reveal="rule"></span>
+        <div class="pair">
+          <div class="pair__prose">
+            <div class="block block--head">
+              <p class="block__label sec__tag">
+                <span class="sec__n">05</span>
+                <span>{approach.eyebrow}</span>
+              </p>
+              <div class="block__body">
+                <h2 id="approach-title">{approach.title}</h2>
+                <p class="sec__sub">{approach.heading}</p>
+              </div>
+            </div>
+            <Block>
+              <p class="lead">{approach.lead}</p>
+              <ol class="order" role="list">
+                {
+                  stages.map((stage) => (
+                    <li>
+                      <span class="order__n" aria-hidden="true">
+                        {stage.n}
+                      </span>
+                      <h3>{stage.name}</h3>
+                      <p class="order__when">{stage.duration}</p>
+                      <p class="order__sum">{stage.summary}</p>
+                    </li>
+                  ))
+                }
+              </ol>
+            </Block>
+            <Block label={approach.commitments.heading}>
+              <ol class="terms terms--numbered" role="list">
+                {
+                  approach.commitments.items.map((item) => (
+                    <li>
+                      <span class="terms__n" aria-hidden="true">
+                        {item.n}
+                      </span>
+                      <h4>{item.name}</h4>
+                      <p>{item.summary}</p>
+                    </li>
+                  ))
+                }
+              </ol>
+            </Block>
+            <Block label={approach.terms.heading}>
+              <ul class="checks" role="list">
+                {approach.terms.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </Block>
+          </div>
+          <div class="pair__model pair__model--sticky">
+            <DecisionTree />
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="partners" aria-labelledby="partners-title">
+        <span class="sec__rule" data-reveal="rule"></span>
+        <div class="pair">
+          <div class="pair__prose">
+            <div class="block block--head">
+              <p class="block__label sec__tag">
+                <span class="sec__n">06</span>
+                <span>{partners.eyebrow}</span>
+              </p>
+              <div class="block__body">
+                <h2 id="partners-title">{partners.title}</h2>
+                <p class="sec__sub">{partners.heading}</p>
+              </div>
+            </div>
+            <Block>
+              <p class="lead">{partners.lead}</p>
+              <p>{partners.story}</p>
+            </Block>
+          </div>
+          <div class="pair__model pair__model--sticky">
+            <Sheet kicker="Roster" name={partners.title}>
+              <dl class="spec spec--names">
+                {
+                  partners.people.map((person) => (
+                    <div>
+                      <dt>{person.displayName}</dt>
+                      <dd>{person.role}</dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </Sheet>
+          </div>
+        </div>
+        <ul class="people" role="list">
+          {
+            partners.people.map((person, i) => (
+              <li class="person">
+                <p class="person__role">{person.role}</p>
+                <h3 class="person__name">{person.displayName}</h3>
+                <div class="person__sheet">
+                  <Sheet kicker="Partner" name={`${i + 1} of ${partners.people.length}`}>
+                    <div class="person__card">
+                      <img
+                        src={person.photo.src}
+                        width={person.photo.width}
+                        height={person.photo.height}
+                        alt={person.photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <ul class="person__creds" role="list">
+                        {person.credentials.map((credential) => (
+                          <li>{credential}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </Sheet>
+                </div>
+                <p class="person__bio">{person.bio}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="sec" id="contact" aria-labelledby="contact-title">
+        <span class="sec__rule" data-reveal="rule"></span>
+        <div class="pair">
+          <div class="pair__prose">
+            <div class="block block--head">
+              <p class="block__label sec__tag">
+                <span class="sec__n">07</span>
+                <span>{contact.eyebrow}</span>
+              </p>
+              <div class="block__body">
+                <h2 id="contact-title">{contact.title}</h2>
+                <p class="sec__sub">{contact.heading}</p>
+              </div>
+            </div>
+            <Block>
+              <p class="lead">{contact.lead}</p>
+              <p class="response">{contact.response}</p>
+            </Block>
+          </div>
+          <div class="pair__model">
+            <div class="model model--live" data-reveal>
+              <div class="model__bar">
+                <span class="model__kicker"><span class="model__mark" aria-hidden="true"></span>Form</span>
+                <span class="model__name">{contact.title}</span>
+              </div>
+              <div class="model__body">
+                <ContactForm />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot" data-intro="late">
+    <div class="foot__inner">
+      <Wordmark layout="stacked" />
+      <p class="foot__line">{footer.line}</p>
+      <p class="foot__meta">Design {design.n} of {designs.length} - {design.name}</p>
+      <div class="foot__links">
+        <FooterBasics />
+      </div>
+    </div>
+  </footer>
+</BaseLayout>
+
+<script>
+  import './script.ts';
+</script>

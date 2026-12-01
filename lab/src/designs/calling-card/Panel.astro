@@ -1,0 +1,56 @@
+---
+// One section of the card. In the HTML it is an ordinary <section> that follows the card down the
+// page. With script it is presented as a sheet over the card while it is the open one (script.ts
+// gives it role="dialog" for that time) and is not rendered otherwise.
+import { labels, pageOrder, type SectionId } from '../../content/site';
+
+interface Props {
+  id: SectionId;
+  eyebrow: string;
+  title: string;
+  /** A second line under the title, set in italic. */
+  sub?: string;
+}
+
+const { id, eyebrow, title, sub } = Astro.props;
+const at = pageOrder.indexOf(id);
+const two = (n: number) => String(n).padStart(2, '0');
+const previous = at > 0 ? pageOrder[at - 1] : undefined;
+const next = at < pageOrder.length - 1 ? pageOrder[at + 1] : undefined;
+---
+
+<section class="panel" id={id} aria-labelledby={`${id}-title`} data-panel>
+  <div class="panel__bar">
+    <span class="panel__index">
+      <span aria-hidden="true">{two(at + 1)} / {two(pageOrder.length)}</span>
+      <span class="visually-hidden">Section {at + 1} of {pageOrder.length}</span>
+    </span>
+    <button class="panel__close" type="button" data-panel-close>Close</button>
+  </div>
+  <div class="panel__page">
+    <header class="panel__head">
+      <div class="eyebrow">{eyebrow}</div>
+      <h2 id={`${id}-title`}>{title}</h2>
+      {sub && <div class="panel__sub">{sub}</div>}
+    </header>
+    <slot />
+    <nav class="panel__step" aria-label={`Before and after ${title}`}>
+      {
+        previous && (
+          <a class="panel__prev" href={`#${previous}`} rel="prev" data-panel-step>
+            <span class="panel__step-way">Previous</span>
+            <span class="panel__step-name">{labels[previous]}</span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a class="panel__next" href={`#${next}`} rel="next" data-panel-step>
+            <span class="panel__step-way">Next</span>
+            <span class="panel__step-name">{labels[next]}</span>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</section>

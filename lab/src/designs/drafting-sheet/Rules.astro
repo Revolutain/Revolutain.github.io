@@ -1,0 +1,15 @@
+---
+// The visible column rules. Twelve hairlines laid out by the same grid as the content (the
+// `cols` class), so a rule and a block that starts on it share one pixel-snapped edge. Phones
+// show the first four. Decoration only.
+interface Props {
+  /** Inside a block that already sits on the sheet (the sticky figure band): no page gutters. */
+  inner?: boolean;
+}
+
+const { inner = false } = Astro.props;
+---
+
+<div class:list={['rules', 'cols', inner ? 'rules--inner' : 'sheet']} aria-hidden="true">
+  {Array.from({ length: 12 }, () => <i />)}
+</div>

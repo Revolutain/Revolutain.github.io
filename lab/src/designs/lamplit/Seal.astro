@@ -1,0 +1,30 @@
+---
+// The mark as a blind emboss: the same DeltaMark three times, one a shade lighter than the ground
+// and nudged up and left, one a shade darker and nudged down and right, and the face on top in
+// the ground's own colour. Lit from the upper left, like the lamp.
+//
+// Given a section, a fourth copy lays brass into the course the water takes to that section:
+// down the stem as far as the fork, then along that section's strand. Decoration throughout.
+import DeltaMark from '../../brand/DeltaMark.astro';
+import { stemGeometry } from '../../brand/delta';
+import { branchOf, type SectionId } from '../../content/site';
+
+interface Props {
+  section?: SectionId;
+  class?: string;
+}
+
+const { section, class: className } = Astro.props;
+const index = section ? branchOf(section) : -1;
+// Strands 0 and 6 leave the stem at the first fork, 1 and 5 at the second, 2 and 4 at the third.
+// The centre strand is the stem itself, so its course is the whole length.
+const fork = index < 0 || index === 3 ? stemGeometry.bottom : (stemGeometry.forks[index < 3 ? index : 6 - index] ?? stemGeometry.bottom);
+const run = index < 0 ? 0 : (fork - stemGeometry.top) / (stemGeometry.bottom - stemGeometry.top);
+---
+
+<div class:list={['seal', className]} data-branch={index < 0 ? undefined : index} style={`--run:${run.toFixed(4)}`} aria-hidden="true">
+  <DeltaMark class="seal__light" />
+  <DeltaMark class="seal__shade" />
+  <DeltaMark class="seal__face" />
+  {index >= 0 && <DeltaMark class="seal__inlay" />}
+</div>

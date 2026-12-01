@@ -1,0 +1,21 @@
+---
+// How long, who is involved, how it is priced: set as the rows of a specification.
+import type { Fact } from '../../content/site';
+
+interface Props {
+  items: readonly Fact[];
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="facts snap">
+  {
+    items.map((fact) => (
+      <div>
+        <dt>{fact.label}</dt>
+        <dd>{fact.value}</dd>
+      </div>
+    ))
+  }
+</dl>

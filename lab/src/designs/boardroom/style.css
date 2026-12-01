@@ -1,0 +1,1140 @@
+/*
+  Boardroom.
+  Stone ground, ink text, slate for secondary text, mist for the few panels, oxblood for the mark,
+  links, and the current state only. Marcellus for display (one weight: hierarchy is size, case,
+  and spacing), Hanken Grotesk for text and interface.
+
+  One left edge. Phone first: a single column on the gutter, the section number beside its
+  eyebrow. From 48rem the text moves in and the number hangs in the margin. From 64rem the text
+  area is three equal columns: text takes two, facts take the third, and the timeline, the tables,
+  and the form sit on the same three.
+
+  Layout steps are container queries on main and the footer (named "page"), not media queries, so
+  they answer to enlarged text as well as to the width of the screen.
+*/
+:root {
+  --ground: #efeae3;
+  --ink: #1c1a18;
+  --muted: #5e6b73;
+  --line: #c3c4c1;
+  --accent: #6e1f2b;
+  --on-accent: #efeae3;
+  --mist: #dce0df;
+  --rule: #5e6b73;
+  --font-display: 'Marcellus', 'Marcellus Fallback', Georgia, 'Times New Roman', serif;
+  --font-text: 'Hanken Grotesk', 'Hanken Grotesk Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-text);
+
+  --delta-stroke: 3.4;
+  --wm-cap: 0.68rem;
+
+  /* The page frame. Centred until the screen is very wide, then held towards the left so the
+     wordmark stays in the corner. Percentages resolve where the padding is applied. */
+  --bias: min(calc((100% - var(--page-max)) / 2 + var(--gutter)), 19vw);
+  --pad-l: max(var(--gutter-left), var(--bias));
+  --pad-r: max(var(--gutter-right), calc(100% - var(--page-max) + 2 * var(--gutter) - var(--bias)));
+  --col-gap: var(--space-xl);
+  --row: 2.875rem;
+
+  /* The shortest intro of the set. */
+  --intro-start: 50ms;
+  --intro-draw: 420ms;
+  --intro-word: 150ms;
+  --intro-move: 780ms;
+  --intro-move-dur: 420ms;
+  --intro-labels: 840ms;
+  --intro-late: 880ms;
+  --intro-total: 1400ms;
+}
+
+body {
+  line-height: 1.55;
+  font-variant-numeric: lining-nums;
+}
+
+main,
+.foot {
+  container: page / inline-size;
+}
+
+h1,
+h2,
+h3,
+.sub {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+/* Every full-width band keeps the same left edge. --margin is the room the numbers hang in. */
+.band {
+  --margin: 0rem;
+  padding-left: calc(var(--pad-l) + var(--margin));
+  padding-right: var(--pad-r);
+}
+
+/* Small capital labels: eyebrows, terms, column heads. */
+.eyebrow,
+.label,
+h4,
+.facts dt,
+.meta dt,
+.stage__eyebrow,
+.stage__duration dt,
+.hero__status {
+  font-family: var(--font-text);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.button,
+.contact-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .text-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .button:hover,
+  .contact-form__submit:hover {
+    background: var(--ink);
+  }
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  padding-left: var(--pad-l);
+  padding-right: var(--pad-r);
+  border-bottom: 1px solid var(--line);
+}
+.site-menu ol {
+  margin-right: -0.5rem;
+}
+.site-menu a,
+.menu-button {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Opening ---------- */
+.hero {
+  padding-top: var(--space-l);
+  padding-bottom: var(--space-2xl);
+}
+
+/*
+  The delta, always in its list form: the mark above a numbered contents list. The mark is set in
+  from the edge by exactly the overhang of the wordmark that rises under it in the intro, and the
+  contents labels start on the mark's own left end, so the lockup, the mark, and the list share
+  their edges by construction.
+*/
+.delta-nav {
+  --delta-w: 29.5rem;
+  --mark-w: min(13rem, 46svh, 70cqi);
+  --toc-n: calc(0.187 * var(--mark-w));
+  margin-inline: 0;
+  /* The kit leaves room here for hanging labels, which this design never shows. */
+  padding-bottom: 0;
+}
+.delta-figure {
+  width: var(--mark-w);
+  margin-inline: calc(0.1645 * var(--mark-w)) 0;
+}
+.delta-labels {
+  margin-top: var(--space-s);
+}
+.delta-labels a {
+  display: grid;
+  grid-template-columns: var(--toc-n) minmax(0, 1fr);
+  gap: 0;
+  align-items: baseline;
+  align-content: center;
+  min-height: var(--row);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+.delta-label__n {
+  min-width: 0;
+  font-family: var(--font-text);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.hero__copy {
+  margin-top: var(--space-xl);
+  container-type: inline-size;
+}
+h1 {
+  font-size: var(--step-4);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+h1 span {
+  display: block;
+  text-wrap: balance;
+}
+/* The second line wraps plainly: balancing it would break "owner-led" at its hyphen. */
+h1 span + span {
+  color: var(--muted);
+  text-wrap: wrap;
+}
+.hero__lead {
+  max-width: 27em;
+  margin-top: var(--space-m);
+  font-size: var(--step-1);
+  font-weight: 380;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
+  margin-top: var(--space-l);
+}
+.hero__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-l);
+  min-height: var(--row);
+  margin-top: var(--space-xl);
+  padding-block: 0.5rem;
+  border-block: 1px solid var(--line);
+}
+
+/* ---------- Sections ---------- */
+.section {
+  position: relative;
+  padding-bottom: var(--space-2xl);
+}
+.section__rule {
+  display: block;
+  height: 1px;
+  margin-left: calc(-1 * var(--margin));
+  background: var(--ink);
+  transform-origin: 0 50%;
+}
+/* The section being read carries a short oxblood bar on its rule, over the number. */
+.section::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: var(--pad-l);
+  width: max(2.5rem, var(--margin) - var(--col-gap));
+  height: 3px;
+  background: var(--accent);
+  scale: 0 1;
+  transform-origin: 0 50%;
+}
+.section[data-current]::before {
+  scale: 1;
+}
+html.motion-ok .section::before {
+  transition: scale 0.5s var(--ease-out);
+}
+
+.section__head {
+  padding-top: var(--space-l);
+}
+/* Marcellus sets 0 and 1 like the letters O and I, so the numbers are in the text face. */
+.section__n {
+  margin-right: 0.875rem;
+  font-size: var(--step-0);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+.section[data-current] .section__n {
+  color: var(--accent);
+}
+h2 {
+  margin-top: var(--space-xs);
+  font-size: var(--step-3);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+.sub {
+  margin-top: var(--space-xs);
+  font-size: var(--step-1);
+  line-height: 1.25;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.lead {
+  max-width: 27em;
+  margin-top: var(--space-m);
+  font-size: var(--step-1);
+  font-weight: 380;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+h3 {
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+.section__side {
+  margin-top: var(--space-l);
+}
+.section__body,
+.section__aside {
+  margin-top: var(--space-xl);
+}
+.section__label {
+  margin-bottom: var(--space-m);
+}
+.section p:not([class]),
+.story {
+  max-width: 34em;
+  text-wrap: pretty;
+}
+
+/* Definition lists. .facts: a small capital label over each value. .terms: a name and its note. */
+.facts > div {
+  padding-block: var(--space-xs) var(--space-s);
+  border-top: 1px solid var(--line);
+}
+.facts dd {
+  margin-top: 0.125rem;
+}
+.terms > div {
+  padding-block: var(--space-s);
+  border-top: 1px solid var(--line);
+}
+.terms dt {
+  font-weight: 600;
+}
+.terms dd {
+  margin-top: 0.125rem;
+}
+.label + .terms {
+  margin-top: var(--space-xs);
+}
+
+/* Plain ruled rows: no markers, the text on the edge. */
+.rows li {
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--line);
+  text-wrap: pretty;
+}
+h4 + .rows {
+  margin-top: var(--space-xs);
+}
+.pair {
+  display: grid;
+  gap: var(--space-l) var(--col-gap);
+}
+
+/* A name and what it means, ruled above. Side by side when the columns exist. */
+.entry {
+  padding-block: var(--space-m) var(--space-l);
+  border-top: 1px solid var(--line);
+}
+.entry > * + * {
+  margin-top: var(--space-xs);
+}
+/* The entry's own rule stands in for the first rule of a list inside it. */
+.entry > .terms > div:first-child,
+.entry > .rows > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.points {
+  margin-top: var(--space-s);
+  color: var(--muted);
+}
+.points li {
+  padding-block: 0.1875rem;
+}
+.meta {
+  display: grid;
+  gap: var(--space-xs);
+}
+.entry > .meta {
+  margin-top: var(--space-s);
+}
+.closing {
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--line);
+}
+
+/* Mist: the few things that need a container. The panel hangs outside the text edge so what is
+   in it stays on the edge; on a phone it runs to both sides of the screen. */
+.panel,
+.stage__sheet,
+.contact {
+  --muted: #566168;
+  --line: #b6bdbf;
+  background: var(--mist);
+}
+.panel {
+  margin-inline: calc(-1 * var(--gutter-left)) calc(-1 * var(--gutter-right));
+  padding: var(--space-l) var(--gutter-right) var(--space-l) var(--gutter-left);
+}
+.panel p {
+  margin-top: var(--space-xs);
+}
+.rules {
+  margin-top: var(--space-m);
+  counter-reset: rule;
+}
+.rules li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--line);
+  counter-increment: rule;
+}
+.rules li::before {
+  content: counter(rule);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 2;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- The engagement timeline ---------- */
+/* Narrow: the line runs down the left, three stations on it, each stage opening under its name. */
+.timeline {
+  --dot: 0.6875rem;
+  --indent: 1.75rem;
+  --hang: 0.75rem;
+  margin-bottom: var(--space-xl);
+}
+.timeline__note {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+.timeline__stages {
+  position: relative;
+  margin-top: var(--space-m);
+}
+.timeline__stages::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--dot) / 2 - 0.75px);
+  top: 0.5rem;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--ink);
+  transform-origin: 0 0;
+}
+.stage {
+  position: relative;
+  padding: 0 0 var(--space-l) var(--indent);
+}
+.stage:last-child {
+  padding-bottom: var(--space-s);
+}
+.stage__head {
+  position: relative;
+}
+.stage__station {
+  position: absolute;
+  left: calc(-1 * var(--indent));
+  top: 0.3rem;
+  width: var(--dot);
+  height: var(--dot);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ground);
+}
+html.js .stage[data-open] .stage__station {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+html.js .stage[data-open] .stage__eyebrow {
+  color: var(--accent);
+}
+.stage__name {
+  font-size: var(--step-2);
+  line-height: 1.15;
+}
+.stage__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+/* The whole head of the stage is the target, not only its name. */
+.stage__button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.stage__caret {
+  flex: none;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  margin: 0 0.3rem 0.25rem;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.stage__button[aria-expanded='true'] .stage__caret {
+  margin-bottom: -0.25rem;
+  rotate: 225deg;
+}
+html:not(.js) .stage__caret {
+  display: none;
+}
+html:not(.js) .stage__button {
+  cursor: default;
+}
+@media (hover: hover) {
+  html.js .stage__head:hover .stage__station {
+    border-color: var(--accent);
+  }
+  html.js .stage__head:hover .stage__caret {
+    border-color: var(--accent);
+  }
+}
+.stage__summary {
+  max-width: 30em;
+}
+.stage__duration {
+  margin-top: var(--space-s);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--line);
+}
+.stage__duration dd {
+  font-weight: 500;
+}
+
+/* The panel hangs past the text edge (and to the screen edge on a phone); the sheet pads it back. */
+.stage__panel {
+  margin-inline: calc(-1 * var(--hang)) calc(-1 * var(--gutter-right));
+}
+.stage__sheet {
+  position: relative;
+  margin-top: var(--space-m);
+  padding: var(--space-m) var(--gutter-right) var(--space-m) var(--hang);
+}
+.stage__body {
+  display: grid;
+  gap: var(--space-l) var(--col-gap);
+}
+.stage__title {
+  display: none;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+.stage__title span {
+  margin-right: 0.875rem;
+  font-family: var(--font-text);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stage__group .rows li,
+.stage__group .terms > div {
+  padding-block: 0.6rem;
+}
+.stage__group h4 + .terms {
+  margin-top: var(--space-xs);
+}
+.stage__group .terms dd {
+  color: var(--muted);
+}
+.stage__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-m);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--line);
+}
+.stage__more-n {
+  margin-right: 0.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+html.motion-ok .stage__caret {
+  transition: rotate 0.3s var(--ease-out);
+}
+
+/* The line draws and the stations settle as the timeline comes onto the screen. script.ts sets
+   data-armed once the page has been scrolled and data-seen when the block arrives. */
+html.motion-ok [data-armed]:not([data-seen]).section__rule {
+  scale: 0 1;
+}
+html.motion-ok .section__rule[data-seen] {
+  transition: scale 0.9s var(--ease-out);
+}
+html.motion-ok .timeline[data-armed]:not([data-seen]) .timeline__stages::before {
+  scale: 1 0;
+}
+html.motion-ok .timeline[data-armed]:not([data-seen]) .stage__station {
+  scale: 0.2;
+  opacity: 0;
+}
+html.motion-ok .timeline[data-armed]:not([data-seen]) :is(.stage__eyebrow, .stage__name, .stage__summary, .stage__duration, .stage__panel) {
+  opacity: 0;
+  translate: 0 0.5rem;
+}
+html.motion-ok .timeline[data-seen] .timeline__stages::before {
+  transition: scale 1s var(--ease-in-out);
+}
+html.motion-ok .timeline[data-seen] .stage__station {
+  transition:
+    scale 0.5s var(--ease-out) calc(0.12s + var(--i) * 0.28s),
+    opacity 0.25s linear calc(0.12s + var(--i) * 0.28s);
+}
+html.motion-ok .timeline[data-seen] :is(.stage__eyebrow, .stage__name, .stage__summary, .stage__duration) {
+  transition:
+    opacity 0.5s linear calc(0.2s + var(--i) * 0.28s),
+    translate 0.6s var(--ease-out) calc(0.2s + var(--i) * 0.28s);
+}
+html.motion-ok .timeline[data-seen]:not([data-settled]) .stage__panel {
+  transition:
+    opacity 0.5s linear 0.9s,
+    translate 0.6s var(--ease-out) 0.9s;
+}
+
+/* ---------- Partners ---------- */
+.people {
+  margin-top: var(--space-xl);
+}
+.person {
+  padding-block: var(--space-l);
+  border-top: 1px solid var(--line);
+}
+/* The portrait beside the name while the name has room; under enlarged type the name drops
+   below the portrait instead of being squeezed. */
+.person__id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-s) var(--space-m);
+}
+.person img {
+  flex: none;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+}
+.person__name {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.person__role {
+  margin-top: 0.125rem;
+  color: var(--muted);
+}
+.person__creds {
+  margin-top: var(--space-xs);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--muted);
+}
+.person__bio {
+  max-width: 34em;
+  margin-top: var(--space-m);
+  text-wrap: pretty;
+}
+
+/* ---------- Contact ---------- */
+.contact {
+  padding-bottom: var(--space-3xl);
+}
+.contact-form {
+  display: grid;
+  gap: var(--space-m) var(--col-gap);
+}
+.field label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.field input,
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--ground);
+  color: var(--ink);
+  /* 16 px or more, so iOS does not zoom the page when a field takes focus. */
+  font-size: max(1rem, var(--step-0));
+}
+.field textarea {
+  resize: vertical;
+}
+.field [aria-invalid='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.field__error {
+  margin-top: 0.375rem;
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--accent);
+}
+.contact-form__submit {
+  justify-self: start;
+}
+.contact-form__note {
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--rule);
+  background: var(--ground);
+}
+.contact-form__note:empty {
+  display: none;
+}
+
+/* ---------- Footer ---------- */
+.foot {
+  padding-block: var(--space-xl) max(var(--space-xl), env(safe-area-inset-bottom, 0px));
+  font-size: var(--step--1);
+}
+.foot__inner {
+  /* A logo, not text: it gives way before it would run past the screen under enlarged type. */
+  --wm-cap: min(0.8rem, 100cqi / 26);
+  display: grid;
+  gap: var(--space-m);
+  color: var(--muted);
+}
+.foot__brand p {
+  max-width: 30em;
+  margin-top: var(--space-s);
+}
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  color: var(--ink);
+}
+
+/* ---------- The intro, shortened ---------- */
+/* The kit's label stagger and late fade are longer than this intro; these end inside it. The
+   contents list arrives top to bottom. */
+html.intro .delta-labels li {
+  animation-duration: 300ms;
+  animation-delay: calc(var(--intro-labels) + (var(--n) - 1) * 35ms);
+}
+html.intro [data-intro~='late'] {
+  animation-duration: 440ms;
+}
+.delta-labels li:nth-child(1) {
+  --n: 1;
+}
+.delta-labels li:nth-child(2) {
+  --n: 2;
+}
+.delta-labels li:nth-child(3) {
+  --n: 3;
+}
+.delta-labels li:nth-child(4) {
+  --n: 4;
+}
+.delta-labels li:nth-child(5) {
+  --n: 5;
+}
+.delta-labels li:nth-child(6) {
+  --n: 6;
+}
+.delta-labels li:nth-child(7) {
+  --n: 7;
+}
+
+/* ---------- Room for two columns inside the text ---------- */
+@container page (min-width: 36rem) {
+  .pair,
+  .contact-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field:has(textarea),
+  .contact-form__submit,
+  .contact-form__note {
+    grid-column: 1 / -1;
+  }
+  .points {
+    columns: 2;
+    column-gap: var(--col-gap);
+  }
+  .points li {
+    break-inside: avoid;
+  }
+  .meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+}
+
+/* ---------- 48rem: the number hangs in the margin; the timeline runs across ---------- */
+@container page (min-width: 48rem) {
+  .band {
+    --margin: 5.5rem;
+  }
+  .section__n {
+    display: inline-block;
+    width: var(--margin);
+    margin: 0 0 0 calc(-1 * var(--margin));
+  }
+  .hero {
+    padding-top: var(--space-xl);
+  }
+  h1 {
+    font-size: min(var(--step-5), 8.2cqi);
+  }
+  .facts > div,
+  .terms--split > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: var(--col-gap);
+    align-items: baseline;
+  }
+  .facts dd,
+  .terms--split dd {
+    margin-top: 0;
+  }
+  .panel {
+    --hang: var(--space-m);
+    margin-inline: calc(-1 * var(--hang));
+    padding-inline: var(--hang);
+  }
+  .person img {
+    width: 7rem;
+  }
+
+  .timeline {
+    --hang: var(--space-m);
+  }
+  .timeline__stages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    column-gap: var(--col-gap);
+  }
+  .timeline__stages::before {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: start;
+    width: auto;
+    height: 1.5px;
+    margin-top: calc(var(--dot) / 2 - 0.75px);
+  }
+  .stage {
+    display: contents;
+  }
+  .stage__head {
+    display: grid;
+    grid-row: 1 / span 4;
+    grid-template-rows: subgrid;
+    align-content: start;
+    padding-top: calc(var(--dot) + var(--space-m));
+  }
+  .stage:nth-child(1) > .stage__head {
+    grid-column: 1;
+  }
+  .stage:nth-child(2) > .stage__head {
+    grid-column: 2;
+  }
+  .stage:nth-child(3) > .stage__head {
+    grid-column: 3;
+  }
+  .stage__station {
+    left: 0;
+    top: 0;
+  }
+  .stage__name {
+    font-size: var(--step-1);
+  }
+  .stage__duration {
+    align-self: end;
+  }
+  .stage__panel {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    margin-inline: calc(-1 * var(--hang));
+  }
+  html.js .stage[data-open] > .stage__panel {
+    z-index: 1;
+  }
+  /* Without script all three are open, one under the other, each named. */
+  html:not(.js) .stage:nth-child(2) > .stage__panel {
+    grid-row: 6;
+  }
+  html:not(.js) .stage:nth-child(3) > .stage__panel {
+    grid-row: 7;
+  }
+  html:not(.js) .stage__title {
+    display: block;
+    grid-column: 1 / -1;
+  }
+  .stage__sheet {
+    margin-top: var(--space-l);
+    padding: var(--space-l) var(--hang);
+  }
+  /* A short oxblood bar on the panel's top edge, under the stage it belongs to. */
+  .stage__sheet::before {
+    --col: calc((100% - 2 * var(--hang) - 2 * var(--col-gap)) / 3);
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(var(--hang) + var(--i) * (var(--col) + var(--col-gap)));
+    width: var(--col);
+    height: 2px;
+    background: var(--accent);
+  }
+  .stage__body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stage__group--wide,
+  .stage__group--facts {
+    grid-column: 1 / -1;
+  }
+
+  /*
+    Changing stage: the panels share one cell, so the one opening grows over the one closing,
+    which holds its height until the new one is in. The mist stays; only the words change.
+  */
+  html.js .stage:not([data-open]) .stage__body {
+    opacity: 0;
+  }
+  html.motion-ok .stage > .stage__panel {
+    transition:
+      grid-template-rows 0.4s var(--ease-in-out) 0.3s,
+      visibility 0s linear 0.7s;
+  }
+  html.motion-ok .stage[data-open] > .stage__panel {
+    transition:
+      grid-template-rows 0.4s var(--ease-in-out),
+      visibility 0s;
+  }
+  html.motion-ok .stage__body {
+    transition: opacity 0.15s linear;
+  }
+  html.motion-ok .stage[data-open] .stage__body {
+    transition: opacity 0.35s linear 0.15s;
+  }
+}
+
+/* ---------- 64rem: three columns. Text takes two, facts take the third ---------- */
+@container page (min-width: 64rem) {
+  .band {
+    --margin: 7rem;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+  .delta-nav {
+    --mark-w: min(16rem, 46svh, 70cqi);
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .hero__copy {
+    display: grid;
+    grid-column: 1 / 3;
+    grid-row: 1;
+    align-content: space-between;
+    margin-top: 0;
+  }
+  .hero__status {
+    margin-top: var(--space-xl);
+    padding-block: 0;
+  }
+
+  .section {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: start;
+  }
+  .section__rule {
+    grid-column: 1 / -1;
+  }
+  .section__head,
+  .section__body {
+    grid-column: 1 / 3;
+  }
+  .section__body--full {
+    grid-column: 1 / -1;
+  }
+  /* The side column runs beside the head and the body, unless the body or a panel needs its place. */
+  .section__side {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+    margin-top: 0;
+    padding-top: var(--space-l);
+  }
+  .section:has(> :is(.section__aside, .section__body--full)) > .section__side {
+    grid-row: 2;
+  }
+  .section__aside {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  /* The first label of the side column sits on the eyebrow's baseline. */
+  .section__side > .facts > div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .facts > div {
+    display: block;
+  }
+  .facts dd {
+    margin-top: 0.125rem;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: baseline;
+  }
+  .entry > * + * {
+    margin-top: 0;
+  }
+  .section__body--full > .entry,
+  .formats > .entry {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .entry--wide > :nth-child(2) {
+    grid-column: 2 / 4;
+  }
+  .entry > .meta {
+    display: block;
+    margin-top: 0;
+  }
+  .meta > div + div {
+    margin-top: var(--space-xs);
+  }
+  .points {
+    columns: auto;
+  }
+  .closing {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: baseline;
+  }
+  .closing p {
+    grid-column: 1 / 3;
+  }
+  .terms--split > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage__name {
+    font-size: var(--step-2);
+  }
+  .stage__body {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stage__group--wide {
+    grid-column: 1 / 3;
+  }
+  .stage__group--facts {
+    grid-column: 3;
+  }
+  .stage__group--wide .terms > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: baseline;
+  }
+  /* In the panel the facts are ruled like the lists beside them, so the hairlines line up. */
+  .stage__group--facts .facts > div {
+    padding: 0;
+    border-top: 0;
+  }
+  .stage__group--facts .facts > div + div {
+    margin-top: var(--space-s);
+  }
+  .stage__group--facts .facts dt {
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--line);
+  }
+  .stage__group--facts .facts dd {
+    margin-top: 0;
+    padding-block: 0.6rem;
+  }
+
+  /* Partners: the portrait hangs in the margin with the numbers; name, then biography. */
+  .person {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: start;
+    min-height: calc(var(--margin) + var(--space-l));
+  }
+  .person img {
+    position: absolute;
+    top: var(--space-l);
+    left: calc(-1 * var(--margin));
+    width: calc(var(--margin) - var(--space-l));
+  }
+  .person__bio {
+    grid-column: 2 / 4;
+    margin-top: 0;
+  }
+
+  .foot__inner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: start;
+  }
+  .foot__links {
+    flex-direction: column;
+  }
+}
+
+@container page (min-width: 80rem) {
+  .band {
+    --margin: 9rem;
+  }
+}

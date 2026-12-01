@@ -1,0 +1,40 @@
+---
+// A full-bleed plate with a tall crop on a phone and a wide crop from 800px.
+// Both crops are the low finish: type sits on a wine shade of at least 0.5 (see style.css).
+import manifest from './images.json';
+
+interface Props {
+  wide: string;
+  tall: string;
+  alt: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const { wide, tall, alt, loading = 'lazy', fetchpriority } = Astro.props;
+const shots = manifest as Record<string, { width: number; height: number; widths: number[] }>;
+const tallShot = shots[tall];
+const wideShot = shots[wide];
+if (!tallShot || !wideShot) throw new Error(`Unknown bleed image: ${wide} / ${tall}`);
+
+const set = (name: string, shot: { widths: number[] }, ext: string) =>
+  shot.widths.map((w) => `/img/didone-on-wine/${name}-${w}.${ext} ${w}w`).join(', ');
+const largest = tallShot.widths[tallShot.widths.length - 1];
+---
+
+<picture>
+  <source media="(min-width: 800px)" type="image/avif" srcset={set(wide, wideShot, 'avif')} sizes="100vw" />
+  <source media="(min-width: 800px)" type="image/jpeg" srcset={set(wide, wideShot, 'jpg')} sizes="100vw" />
+  <source type="image/avif" srcset={set(tall, tallShot, 'avif')} sizes="100vw" />
+  <img
+    src={`/img/didone-on-wine/${tall}-${largest}.jpg`}
+    srcset={set(tall, tallShot, 'jpg')}
+    sizes="100vw"
+    width={tallShot.width}
+    height={tallShot.height}
+    alt={alt}
+    loading={loading}
+    decoding="async"
+    fetchpriority={fetchpriority}
+  />
+</picture>

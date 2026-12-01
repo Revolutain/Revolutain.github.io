@@ -1,0 +1,326 @@
+---
+// Drafting Sheet: the page as an engineer's drawing. Twelve visible column rules run the height
+// of the sheet (four on a phone) and every block starts on one. The delta is plotted as FIG. 1;
+// FIG. 2 follows the reading of the four stage sections, inking the stem and its strands one
+// step at a time.
+import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import Wordmark from '../../brand/Wordmark.astro';
+import { approach, build, contact, diagnose, footer, hero, meta, partners, stages, sustain, train } from '../../content/site';
+import BaseLayout from '../../kit/BaseLayout.astro';
+import ContactForm from '../../kit/ContactForm.astro';
+import DeltaNav from '../../kit/DeltaNav.astro';
+import Font from '../../kit/Font.astro';
+import FooterBasics from '../../kit/FooterBasics.astro';
+import SiteHeader from '../../kit/SiteHeader.astro';
+import { designBySlug, designs } from '../registry';
+import Facts from './Facts.astro';
+import Rules from './Rules.astro';
+import SheetHead from './SheetHead.astro';
+import StageFigure from './StageFigure.astro';
+import './style.css';
+
+const design = designBySlug('drafting-sheet');
+const two = (n: number) => String(n).padStart(2, '0');
+---
+
+<BaseLayout slug={design.slug} title={meta.title} description={meta.description} themeColor={design.themeColor} scheme={design.ground}>
+  <Fragment slot="head">
+    <Font family="Geist" src={geist} weight="100 900" preload fallback={{ local: 'Arial', sizeAdjust: '104%' }} />
+    <Font family="Geist Mono" src={geistMono} weight="100 900" preload fallback={{ local: 'Courier New', sizeAdjust: '100%' }} />
+  </Fragment>
+
+  <SiteHeader />
+
+  <div class="page">
+    <Rules />
+
+    <main id="main">
+      <section class="hero sheet cols" id="top" aria-labelledby="hero-title">
+        <h1 id="hero-title" data-intro="late">
+          <span>{hero.titleLines[0]}</span>
+          <span class="h1__b">
+            {
+              // The copy is unchanged; a hyphenated word is only kept on one line.
+              hero.titleLines[1].split(' ').map((word, i) => (
+                <Fragment>
+                  {i > 0 && ' '}
+                  {word.includes('-') ? <span class="nb">{word}</span> : word}
+                </Fragment>
+              ))
+            }
+          </span>
+        </h1>
+
+        <div class="plot box">
+          <div class="plot__cap" data-intro="late">
+            <span>Fig. 1</span>
+            <span class="plot__title">Plan of the delta</span>
+            <span aria-hidden="true">NTS</span>
+          </div>
+          <div class="plot__field">
+            <DeltaNav />
+          </div>
+        </div>
+
+        <div class="hero__copy" data-intro="late">
+          <p class="lead">{hero.lead}</p>
+          <div class="hero__actions">
+            <a class="button" href={hero.primaryAction.href}>{hero.primaryAction.label}</a>
+            <a class="text-link" href={hero.secondaryAction.href}>{hero.secondaryAction.label}</a>
+          </div>
+        </div>
+
+        <div class="hero__notes box" data-intro="late">
+          <span class="label">General notes</span>
+          <ol class="notes snap" role="list">
+            {hero.status.map((item) => <li>{item}</li>)}
+          </ol>
+        </div>
+      </section>
+
+      <div class="stages sheet" data-intro="late">
+        <StageFigure />
+
+        <section class="st cols" id="diagnose" aria-labelledby="diagnose-title" data-fig-step>
+          <SheetHead id="diagnose" eyebrow={diagnose.eyebrow} title={diagnose.title} />
+          <p class="lead">{diagnose.lead}</p>
+          <Facts items={diagnose.facts} />
+          <h3>{diagnose.service}</h3>
+          <div class="group box">
+            <h4 class="label">{diagnose.whatWeDo.heading}</h4>
+            <ul class="notes snap" role="list">
+              {diagnose.whatWeDo.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+          <div class="group box">
+            <h4 class="label">{diagnose.whatYouReceive.heading}</h4>
+            <ul class="notes snap" role="list">
+              {diagnose.whatYouReceive.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section class="st cols" id="build" aria-labelledby="build-title" data-fig-step>
+          <SheetHead id="build" eyebrow={build.eyebrow} title={build.title} />
+          <p class="lead">{build.lead}</p>
+          <Facts items={build.facts} />
+          {
+            build.services.map((service, i) => (
+              <article class="svc box">
+                <span class="label" aria-hidden="true">
+                  {two(2)}.{i + 1}
+                </span>
+                <h3>{service.name}</h3>
+                <p>{service.summary}</p>
+                <ul class="ticks" role="list">
+                  {service.points?.map((point) => <li>{point}</li>)}
+                </ul>
+              </article>
+            ))
+          }
+          <div class="group box">
+            <h3>{build.principles.heading}</h3>
+            <p>{build.principles.lead}</p>
+            <ol class="notes snap" role="list">
+              {build.principles.items.map((item) => <li>{item}</li>)}
+            </ol>
+          </div>
+        </section>
+
+        <section class="st cols" id="train" aria-labelledby="train-title" data-fig-step>
+          <SheetHead id="train" eyebrow={train.eyebrow} title={train.title} sub={train.heading} />
+          <p class="lead">{train.lead}</p>
+          <ol class="formats snap" role="list">
+            {
+              train.formats.map((format, i) => (
+                <li>
+                  <span class="label" aria-hidden="true">
+                    {two(3)}.{i + 1}
+                  </span>
+                  <h3>{format.name}</h3>
+                  <p class="formats__meta">
+                    <span>{format.length}</span>
+                    <span>{format.audience}</span>
+                  </p>
+                  <p>{format.summary}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <div class="group box">
+            <h3>{train.fits.heading}</h3>
+            <dl class="facts facts--plain snap">
+              {
+                train.fits.items.map((fit) => (
+                  <div>
+                    <dt>{fit.name}</dt>
+                    <dd>{fit.summary}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+          <p class="action">
+            {train.action.summary}
+            <a class="text-link" href={train.action.href}>{train.action.label}</a>
+          </p>
+        </section>
+
+        <section class="st cols" id="sustain" aria-labelledby="sustain-title" data-fig-step>
+          <SheetHead id="sustain" eyebrow={sustain.eyebrow} title={sustain.title} />
+          <p class="lead">{sustain.lead}</p>
+          <Facts items={sustain.facts} />
+          {
+            sustain.services.map((service, i) => (
+              <article class="svc box">
+                <span class="label" aria-hidden="true">
+                  {two(4)}.{i + 1}
+                </span>
+                <h3>{service.name}</h3>
+                <p>{service.summary}</p>
+              </article>
+            ))
+          }
+        </section>
+      </div>
+
+      <section class="sec sheet cols" id="approach" aria-labelledby="approach-title" data-intro="late">
+        <SheetHead id="approach" eyebrow={approach.eyebrow} title={approach.title} />
+        <div class="body cols">
+          <p class="lead">{approach.lead}</p>
+
+          <div class="group box">
+            <h3>{approach.heading}</h3>
+            <ol class="sched snap" role="list">
+              {
+                stages.map((stage) => (
+                  <li>
+                    <span class="sched__n" aria-hidden="true">
+                      {two(stage.n)}
+                    </span>
+                    <h4>{stage.name}</h4>
+                    <p>{stage.summary}</p>
+                    <p class="sched__dur">{stage.duration}</p>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+
+          <div class="group box">
+            <h3>{approach.commitments.heading}</h3>
+            <ol class="commit snap" role="list">
+              {
+                approach.commitments.items.map((item) => (
+                  <li>
+                    <span class="label" aria-hidden="true">
+                      {item.n}
+                    </span>
+                    <h4>{item.name}</h4>
+                    <p>{item.summary}</p>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+
+          <div class="group group--terms box">
+            <h3>{approach.terms.heading}</h3>
+            <ul class="notes snap" role="list">
+              {approach.terms.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec sheet cols" id="partners" aria-labelledby="partners-title" data-intro="late">
+        <SheetHead id="partners" eyebrow={partners.eyebrow} title={partners.title} sub={partners.heading} />
+        <div class="body cols">
+          <p class="lead">{partners.lead}</p>
+          <p class="story">{partners.story}</p>
+          <ul class="people snap" role="list">
+            {
+              partners.people.map((person, i) => (
+                <li class="person" data-disclosure>
+                  <figure class="plate" data-reveal>
+                    <img
+                      src={person.photo.src}
+                      width={person.photo.width}
+                      height={person.photo.height}
+                      alt={person.photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>
+                      <span>Plate {i + 1}</span>
+                      <span aria-hidden="true">
+                        {two(6)}.{i + 1}
+                      </span>
+                    </figcaption>
+                  </figure>
+                  <div class="person__text">
+                    <h3>{person.displayName}</h3>
+                    <p class="person__role">{person.role}</p>
+                    <ul class="person__creds" role="list">
+                      {person.credentials.map((credential) => <li>{credential}</li>)}
+                    </ul>
+                    <button class="person__more" type="button" data-disclosure-button aria-expanded="true" aria-controls={`bio-${i}`}>
+                      <span>Biography</span>
+                      <span class="visually-hidden"> of {person.name}</span>
+                    </button>
+                  </div>
+                  <div class="disclosure__panel person__bio" id={`bio-${i}`}>
+                    <div class="disclosure__inner">
+                      <p>{person.bio}</p>
+                    </div>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="sec sec--contact sheet cols" id="contact" aria-labelledby="contact-title" data-intro="late">
+        <SheetHead id="contact" eyebrow={contact.eyebrow} title={contact.title} />
+        <div class="body cols">
+          <div class="contact__copy">
+            <h3 class="contact__heading">{contact.heading}</h3>
+            <p class="lead">{contact.lead}</p>
+            <p class="contact__response label">{contact.response}</p>
+          </div>
+          <div class="contact__form snap">
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot sheet" data-intro="late">
+      <div class="block cols">
+        <div class="block__cell block__cell--mark">
+          <Wordmark layout="stacked" />
+        </div>
+        <div class="block__cell block__cell--note">
+          <span class="label">Note</span>
+          <p>{footer.line}</p>
+        </div>
+        <div class="block__cell block__cell--design">
+          <span class="label">Design</span>
+          <p>{two(design.n)} / {two(designs.length)}<br />{design.name}</p>
+        </div>
+        <div class="block__cell block__cell--links">
+          <span class="label">Lab</span>
+          <div class="block__links">
+            <FooterBasics />
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</BaseLayout>
+
+<script>
+  import './script.ts';
+</script>

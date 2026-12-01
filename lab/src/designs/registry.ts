@@ -92,7 +92,7 @@ export const designs: Design[] = [
     ground: 'light',
     themeColor: '#EFEAE3',
     intro: '3 seconds, plotted with station numbers',
-    ready: false,
+    ready: true,
   },
   {
     slug: 'lamplit',
@@ -112,7 +112,7 @@ export const designs: Design[] = [
     ground: 'dark',
     themeColor: '#1E1416',
     intro: '3 seconds',
-    ready: false,
+    ready: true,
   },
   {
     slug: 'boardroom',
@@ -134,7 +134,7 @@ export const designs: Design[] = [
     ground: 'light',
     themeColor: '#EFEAE3',
     intro: 'Under 1.5 seconds',
-    ready: false,
+    ready: true,
   },
   {
     slug: 'calling-card',
@@ -153,7 +153,7 @@ export const designs: Design[] = [
     ground: 'dark',
     themeColor: '#6E1F2B',
     intro: '3 seconds',
-    ready: false,
+    ready: true,
   },
   {
     slug: 'working-models',
@@ -175,7 +175,7 @@ export const designs: Design[] = [
     ground: 'light',
     themeColor: '#EFEAE3',
     intro: '3 seconds',
-    ready: false,
+    ready: true,
   },
   {
     slug: 'didone-on-wine',
@@ -196,7 +196,7 @@ export const designs: Design[] = [
     ground: 'dark',
     themeColor: '#3A1118',
     intro: '3 seconds, ending in a mask reveal',
-    ready: false,
+    ready: true,
   },
 ];
 

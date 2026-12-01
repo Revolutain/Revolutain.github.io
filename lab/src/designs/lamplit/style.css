@@ -1,0 +1,887 @@
+/*
+  Lamplit.
+  Oxblood-black ground, cream type, brass line work. EB Garamond throughout, roman and italic.
+  One centred column at every size. Phone first; wider screens gain only air, a longer measure,
+  and the tick rail at the right edge. The light is one fixed layer, moved by translate.
+*/
+:root {
+  --ground: #1e1416;
+  --ink: #e9dcc9;
+  --muted: #b3a694;
+  --line: #4d3d35;
+  --accent: #b08d57;
+  --on-accent: #1e1416;
+  --focus: #e9dcc9;
+  /* Rules that carry meaning (field underlines, rail ticks) need 3:1 on the ground. */
+  --rule: #8e8172;
+  --alert: #e9a794;
+  /* The blind emboss: a shade above and a shade below the ground. */
+  --emboss-light: #3a2b2e;
+  --emboss-shade: #0d0809;
+  --emboss-face: #21171a;
+
+  --font-display: 'EB Garamond', 'EB Garamond Fallback', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-mono: var(--font-display);
+
+  /* Garamond is small on the body, so the scale starts higher than the kit's. */
+  --t-caps: clamp(0.8125rem, 0.8125rem + 0.0625 * var(--fluid), 0.875rem);
+  --t-body: clamp(1.125rem, 1.125rem + 0.1875 * var(--fluid), 1.3125rem);
+  --t-lead: clamp(1.3125rem, 1.3125rem + 0.3125 * var(--fluid), 1.625rem);
+  --t-h3: clamp(1.5rem, 1.5rem + 0.4375 * var(--fluid), 1.9375rem);
+  --t-h2: clamp(2.5rem, 2.5rem + 1.75 * var(--fluid), 4.25rem);
+  --t-h1: clamp(2.125rem, 2.125rem + 2.375 * var(--fluid), 4.5rem);
+
+  --col: 34rem;
+  --delta-stroke: 2.4;
+  --wm-cap: 0.68rem;
+}
+
+body {
+  font-size: var(--t-body);
+  line-height: 1.6;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Small capitals. The latin subset carries no small-cap glyphs, so these are capitals set small,
+   a little heavier, and opened up: the same colour on the page as the lower case beside them. */
+.eyebrow,
+h4,
+.motto,
+.button,
+.ledger dt,
+.fits dt,
+.programme__meta,
+.person__role,
+.person__more,
+.field label,
+.contact-form__submit,
+.site-menu a,
+.menu-button,
+.rail__name,
+.colophon__meta {
+  font-size: var(--t-caps);
+  font-weight: 560;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--t-h1);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+}
+h1 span {
+  display: block;
+}
+.h1__turn {
+  font-style: italic;
+}
+h2 {
+  font-size: var(--t-h2);
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+}
+h3,
+.chapter__sub {
+  font-size: var(--t-h3);
+  font-style: italic;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+h4 {
+  color: var(--accent);
+}
+.eyebrow {
+  color: var(--accent);
+}
+.eyebrow--quiet {
+  color: var(--muted);
+}
+.lead,
+.hero__lead {
+  font-size: var(--t-lead);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.prose {
+  text-align: left;
+  text-wrap: pretty;
+  hyphens: auto;
+}
+
+.button,
+.contact-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+html.motion-ok :is(.button, .contact-form__submit) {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+@media (hover: hover) {
+  :is(.button, .contact-form__submit):hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .text-link:hover {
+    color: var(--accent);
+  }
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  border-bottom: 1px solid var(--line);
+}
+.site-menu a[aria-current] {
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .site-menu a:hover {
+    color: var(--accent);
+  }
+}
+.menu-dialog li a {
+  font-style: italic;
+}
+.menu-dialog__n {
+  font-style: normal;
+  color: var(--accent);
+}
+/* Where there is no room for the rail, a brass hairline under the header fills as the page is read. */
+@supports (animation-timeline: scroll()) {
+  html.motion-ok .site-header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    animation: read-through linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes read-through {
+    from {
+      scale: 0 1;
+    }
+  }
+  @container (min-width: 62rem) {
+    html.motion-ok .site-header::after {
+      content: none;
+    }
+  }
+}
+
+/* ---------- Opening screen ---------- */
+.hero {
+  padding: var(--space-m) var(--gutter-right) var(--space-3xl) var(--gutter-left);
+  text-align: center;
+}
+.delta-nav {
+  --delta-h: 54svh;
+  --delta-label-size: var(--t-lead);
+}
+/* The brass sits in a pressed groove: a lit edge above and left, a shadow below and right. */
+.delta-nav .delta-mark {
+  filter: drop-shadow(-0.5px -0.75px 0 rgb(255 236 204 / 0.22)) drop-shadow(0.75px 1.25px 0 rgb(0 0 0 / 0.6));
+}
+/* Narrow: a contents list, the name on the left and its number on the right. */
+.delta-labels a {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  text-align: left;
+}
+.delta-label__n {
+  color: var(--accent);
+  text-align: right;
+}
+@container (min-width: 30rem) {
+  .delta-labels a,
+  .delta-labels li:last-child a {
+    flex-direction: column;
+    justify-content: flex-start;
+    font-size: clamp(0.8125rem, 3.05cqi, 1.125rem);
+    text-align: center;
+  }
+}
+.hero__copy {
+  max-width: 60rem;
+  margin: var(--space-xl) auto 0;
+}
+.hero__lead {
+  max-width: var(--col);
+  margin: var(--space-l) auto 0;
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin-top: var(--space-xl);
+}
+.motto {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0;
+  margin-top: var(--space-2xl);
+  color: var(--muted);
+}
+.motto li + li::before {
+  content: '';
+  display: inline-block;
+  width: 0.25rem;
+  height: 0.25rem;
+  margin: 0 1.1em 0.2em;
+  rotate: 45deg;
+  background: var(--accent);
+}
+
+/* ---------- Chapters ---------- */
+.chapters {
+  padding-bottom: var(--space-3xl);
+}
+.chapter {
+  padding: var(--space-3xl) var(--gutter-right) 0 var(--gutter-left);
+  text-align: center;
+}
+.chapter > * {
+  max-width: var(--col);
+  margin-inline: auto;
+}
+.chapter .eyebrow {
+  margin-top: var(--space-xl);
+}
+.chapter h2 {
+  margin-top: var(--space-xs);
+}
+.chapter__sub {
+  margin-top: var(--space-s);
+  color: var(--muted);
+}
+.rule {
+  display: block;
+  width: 3rem;
+  height: 1px;
+  margin: var(--space-l) auto 0;
+  background: var(--accent);
+}
+.rule[data-reveal='rule'] {
+  transform-origin: 50% 50%;
+}
+.lead {
+  margin-top: var(--space-l);
+}
+.lead + .eyebrow {
+  margin-top: var(--space-l);
+}
+.chapter__body {
+  margin-top: var(--space-2xl);
+}
+.chapter__body > * + * {
+  margin-top: var(--space-2xl);
+}
+.block > h3 + p,
+.card > h3 + p {
+  margin-top: var(--space-s);
+}
+.block > h4 {
+  margin-top: var(--space-xl);
+}
+.block > h3 + h4 {
+  margin-top: var(--space-l);
+}
+
+/* ---------- The seal: a blind emboss, with brass in one course ---------- */
+.seal {
+  --delta-stroke: 5;
+  position: relative;
+  width: var(--seal-w, clamp(9.5rem, 34vw, 15rem));
+  max-width: 62vw;
+  margin-inline: auto;
+  aspect-ratio: 440 / 433;
+  view-timeline: --seal block;
+}
+.seal .delta-mark {
+  position: absolute;
+  inset: 0;
+}
+.seal__light {
+  --delta-color: var(--emboss-light);
+  translate: -1px -1px;
+}
+.seal__shade {
+  --delta-color: var(--emboss-shade);
+  translate: 1px 1.5px;
+}
+.seal__face {
+  --delta-color: var(--emboss-face);
+}
+.seal__inlay {
+  --delta-stroke: 2.2;
+}
+.seal__inlay .branch {
+  stroke: none;
+}
+.seal__inlay .branch-stem {
+  stroke: var(--accent);
+  stroke-dasharray: var(--run) 1;
+}
+.seal[data-branch='0'] .seal__inlay .branch-0,
+.seal[data-branch='1'] .seal__inlay .branch-1,
+.seal[data-branch='2'] .seal__inlay .branch-2,
+.seal[data-branch='4'] .seal__inlay .branch-4,
+.seal[data-branch='5'] .seal__inlay .branch-5,
+.seal[data-branch='6'] .seal__inlay .branch-6 {
+  stroke: var(--accent);
+  stroke-dasharray: 1 2;
+}
+/* The brass runs down the stem and out along its strand as the seal comes up the screen. */
+@supports (animation-timeline: view()) {
+  html.motion-ok .seal__inlay .branch {
+    animation: seal-strand linear both;
+    animation-timeline: --seal;
+    animation-range: cover 34% cover 52%;
+  }
+  html.motion-ok .seal__inlay .branch-stem {
+    animation-name: seal-stem;
+    animation-range: cover 16% cover 34%;
+  }
+  @keyframes seal-stem {
+    from {
+      stroke-dashoffset: calc(var(--run) + 0.01);
+    }
+  }
+  @keyframes seal-strand {
+    from {
+      stroke-dashoffset: 1.01;
+    }
+  }
+}
+
+/* ---------- Lists ---------- */
+/* Set like a menu: each entry centred, a short brass rule between entries. */
+.menu,
+.fits,
+.counted {
+  margin-top: var(--space-m);
+}
+.menu li,
+.fits dd,
+.counted p,
+.programme li > p:last-child,
+.block > p,
+.card > p {
+  text-wrap: balance;
+}
+.menu li + li,
+.fits > div + div,
+.counted li + li,
+.programme li + li {
+  position: relative;
+  margin-top: var(--gap, 0.95em);
+  padding-top: var(--gap, 0.95em);
+}
+.menu li + li::before,
+.fits > div + div::before,
+.counted li + li::before,
+.programme li + li::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1.25rem;
+  height: 1px;
+  translate: -50% 0;
+  background: var(--accent);
+  opacity: 0.75;
+}
+/* Short points: one to a line, in italic. */
+.points {
+  margin-top: var(--space-s);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.points li + li {
+  margin-top: 0.15em;
+}
+.programme,
+.counted,
+.fits {
+  --gap: var(--space-l);
+}
+.programme__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5em;
+  margin: var(--space-xs) 0 var(--space-s);
+  color: var(--accent);
+}
+.fits {
+  margin-top: var(--space-l);
+}
+.fits dt {
+  margin-bottom: 0.25rem;
+}
+.counted__n {
+  display: block;
+  font-size: var(--t-h3);
+  font-style: italic;
+  line-height: 1;
+  color: var(--accent);
+}
+.counted h4 {
+  margin: var(--space-xs) 0 0.25rem;
+  color: var(--ink);
+}
+.counted {
+  margin-top: var(--space-l);
+}
+
+/* A ruled card: a hairline frame with a second hairline inside it. */
+.card {
+  position: relative;
+  padding: var(--space-xl) var(--space-l);
+  border: 1px solid var(--line);
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0.3125rem;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+.card .button {
+  position: relative;
+  margin-top: var(--space-l);
+}
+
+/* The facts of a stage, ruled. The value drops under its label when there is no room beside it. */
+.ledger {
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.ledger > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem var(--space-m);
+  padding: var(--space-s) 0;
+  border-bottom: 1px solid var(--line);
+}
+.ledger dt {
+  flex: 0 0 10.5rem;
+  max-width: 100%;
+  color: var(--accent);
+}
+.ledger dd {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+/* ---------- Partners ---------- */
+.people {
+  display: grid;
+  gap: var(--space-2xl);
+}
+.person img {
+  width: 7.5rem;
+  margin: 0.5rem auto var(--space-l);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  /* Warmed and quietened, so the portrait belongs to the room; a brass ring stands off it. */
+  filter: grayscale(1) sepia(0.42) contrast(1.04) brightness(0.9);
+  outline: 1px solid var(--accent);
+  outline-offset: 0.375rem;
+}
+.person__role {
+  margin-top: var(--space-xs);
+  color: var(--accent);
+}
+.person__creds {
+  margin-top: var(--space-s);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.person__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: 2.75rem;
+  margin-top: var(--space-xs);
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+html:not(.js) .person__more {
+  display: none;
+}
+/* A small chevron that turns over when the biography is open. */
+.person__more::after {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-top: -0.25rem;
+  border: solid var(--accent);
+  border-width: 0 1px 1px 0;
+  rotate: 45deg;
+}
+.person__more[aria-expanded='true']::after {
+  margin-top: 0.25rem;
+  rotate: 225deg;
+}
+html.motion-ok .person__more::after {
+  transition: rotate 0.35s var(--ease-out);
+}
+.person .prose {
+  padding-top: var(--space-s);
+}
+
+/* ---------- Contact ---------- */
+.contact-form {
+  display: grid;
+  gap: var(--space-l);
+  text-align: left;
+}
+.field label {
+  display: block;
+  color: var(--muted);
+}
+.field input,
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.375rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--ink);
+  /* 16 px or more, so iOS does not zoom the page when a field takes focus. */
+  font-size: max(1rem, var(--t-body));
+}
+.field select {
+  padding-right: 1.75rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b08d57' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-position: right 0.25rem center;
+  background-size: 0.75rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.field option {
+  background: var(--ground);
+  color: var(--ink);
+}
+/* The message is written on ruled lines. */
+.field textarea {
+  --row: 2.1em;
+  min-height: calc(var(--row) * 4);
+  padding: 0;
+  border-bottom: 0;
+  line-height: var(--row);
+  background-image: linear-gradient(to bottom, transparent calc(var(--row) - 1px), var(--rule) calc(var(--row) - 1px));
+  background-size: 100% var(--row);
+  background-attachment: local;
+  resize: vertical;
+}
+.field :is(input, select):focus-visible {
+  border-bottom-color: var(--accent);
+}
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: 0 0 0 100rem var(--ground) inset;
+}
+.field [aria-invalid='true'] {
+  border-bottom-color: var(--alert);
+}
+.field__error {
+  margin-top: 0.375rem;
+  font-size: max(1rem, var(--step-0));
+  font-style: italic;
+  color: var(--alert);
+}
+.contact-form__submit {
+  justify-self: center;
+  margin-top: var(--space-s);
+}
+.contact-form__note {
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--line);
+  font-style: italic;
+  text-align: center;
+  text-wrap: balance;
+}
+.contact-form__note:empty {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .contact-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .field,
+  .contact-form__submit,
+  .contact-form__note {
+    grid-column: 1 / -1;
+  }
+  .field--half {
+    grid-column: auto;
+  }
+}
+
+/* ---------- Colophon ---------- */
+.colophon {
+  --seal-w: clamp(9rem, 38vw, 15rem);
+  /* The logo lockup: ALLUVIAL is 1.329 times the width of the mark, and 9.82 cap heights wide. */
+  --wm-cap: calc(min(var(--seal-w), 62vw) * 0.1353);
+  display: grid;
+  justify-items: center;
+  padding: var(--space-3xl) var(--gutter-right) max(var(--space-2xl), env(safe-area-inset-bottom, 0px)) var(--gutter-left);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+.colophon .wordmark {
+  margin-top: calc(min(var(--seal-w), 62vw) * 0.093);
+}
+.colophon__line {
+  max-width: 30rem;
+  margin-top: var(--space-2xl);
+  font-style: italic;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.colophon__meta {
+  margin-top: var(--space-s);
+  color: var(--muted);
+}
+.colophon__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 2rem;
+  margin-top: var(--space-m);
+}
+.colophon__links > * {
+  font-size: max(1rem, var(--step-0));
+  font-style: italic;
+  text-decoration-color: var(--accent);
+}
+
+/* ---------- The tick rail ---------- */
+/* A frame the size of the screen, so the rail can ask how much room there is in real rems:
+   enlarged type hides the rail before it can crowd the column. Phones use the header menu. */
+.rail-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  container-type: size;
+}
+.rail {
+  display: none;
+}
+@container (min-width: 62rem) and (min-height: 30rem) {
+  .rail {
+    position: absolute;
+    right: max(0.5rem, env(safe-area-inset-right, 0px));
+    top: 50%;
+    display: block;
+    translate: 0 -50%;
+  }
+}
+.rail a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 3rem;
+  min-height: 2.75rem;
+  /* Three short ticks between one long tick and the next. */
+  background:
+    linear-gradient(var(--line), var(--line)) right top / 0.5rem 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) right 25% / 0.5rem 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) right 75% / 0.5rem 1px no-repeat;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.rail li:last-child a {
+  background:
+    linear-gradient(var(--line), var(--line)) right top / 0.5rem 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) right 25% / 0.5rem 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) right 75% / 0.5rem 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) right bottom / 0.5rem 1px no-repeat;
+}
+.rail__tick {
+  width: 2rem;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: 100% 50%;
+  scale: 0.5 1;
+}
+.rail__name {
+  position: absolute;
+  right: calc(100% + 0.375rem);
+  color: var(--accent);
+  white-space: nowrap;
+  opacity: 0;
+}
+.rail a[aria-current] .rail__tick,
+.rail a:focus-visible .rail__tick {
+  background: var(--accent);
+  scale: 1;
+}
+.rail a[aria-current] .rail__name,
+.rail a:focus-visible .rail__name {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .rail a:hover .rail__tick {
+    scale: 1;
+  }
+  .rail a:hover .rail__name {
+    opacity: 1;
+  }
+}
+html.motion-ok .rail__tick {
+  transition: scale 0.4s var(--ease-out);
+}
+html.motion-ok .rail__name {
+  transition: opacity 0.4s ease;
+}
+
+/* ---------- The lamp ---------- */
+/* A point that the light hangs from. At rest it sits high and a little left. Script moves it by
+   writing --lx and --ly; the beam is a fixed-size disc, so only its position ever changes. The
+   blend can only brighten what is under it. */
+.lamp {
+  --rest-x: 0.4;
+  --rest-y: 0.24;
+  --lamp-d: clamp(30rem, 86vmax, 68rem);
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 0;
+  height: 0;
+  translate: var(--lx, calc(var(--rest-x) * 100vw)) var(--ly, calc(var(--rest-y) * 100svh));
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+}
+.lamp__beam {
+  position: absolute;
+  left: calc(var(--lamp-d) / -2);
+  top: calc(var(--lamp-d) / -2);
+  width: var(--lamp-d);
+  max-width: none;
+  height: var(--lamp-d);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(160 140 112 / 0.72) 0%,
+    rgb(160 140 112 / 0.5) 20%,
+    rgb(158 136 104 / 0.27) 44%,
+    rgb(156 132 98 / 0.1) 70%,
+    rgb(156 132 98 / 0) 100%
+  );
+}
+/* With no pointer to follow, the light wanders: two slow swings of different lengths. */
+html.motion-ok .lamp[data-drift] .lamp__beam {
+  animation:
+    lamp-sway 84s linear infinite,
+    lamp-dip 118s linear infinite;
+}
+html.motion-ok .lamp[data-asleep] .lamp__beam {
+  animation-play-state: paused;
+}
+@keyframes lamp-sway {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  }
+  25% {
+    translate: 30vw 0;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  75% {
+    translate: -24vw 0;
+    animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes lamp-dip {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+  }
+  25% {
+    transform: translateY(46svh);
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  75% {
+    transform: translateY(-8svh);
+    animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+/* During the intro the room is dark until the page comes in; then the lamp comes up. */
+html.motion-ok.intro .lamp {
+  animation: lamp-rise 1150ms calc(var(--intro-late) - 500ms) ease both;
+}
+@keyframes lamp-rise {
+  from {
+    opacity: 0;
+  }
+}
+
+@media print, (forced-colors: active) {
+  .lamp,
+  .rail-frame {
+    display: none;
+  }
+}

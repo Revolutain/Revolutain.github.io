@@ -1,0 +1,1311 @@
+/*
+  Drafting Sheet.
+  Stone ground, graphite line and text, hairline column rules, oxblood for the delta, the live
+  part of the figure, and the current state. Geist and Geist Mono.
+
+  The sheet is a grid of equal columns with no gaps: four on a phone, twelve from 48rem. The
+  rules you see are drawn by that same grid (.rules), so a block that starts on a column starts
+  on a rule. Three kinds of block sit on it:
+    .cols  a grid of --cols columns (set --cols on a block to give it a narrower grid)
+    .box   a plain container whose text is inset from the rule it starts on
+    .snap  runs rule to rule (hairline rows, plates, fields, figures) and insets its own text
+*/
+:root {
+  --ground: #efeae3;
+  --ink: #23211f;
+  --muted: #605d5a; /* graphite at 70% on stone, 5.47:1 */
+  --line: #d8d1c6;
+  --rule: #7f7b77; /* graphite at 55% on stone, 3.51:1: dimension lines, field borders */
+  --accent: #6e1f2b;
+  --on-accent: #efeae3;
+  --field: #f6f3f0;
+  --font-text: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-text);
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, Menlo, Consolas, monospace;
+
+  --delta-stroke: 2.4;
+  --wm-cap: 0.66rem;
+
+  --cols: 4;
+  --inset: 0.625rem;
+  --t-h1: clamp(1.75rem, 1.75rem + 0.875 * var(--fluid), 2.625rem);
+  --t-h2: clamp(1.625rem, 1.625rem + 0.625 * var(--fluid), 2.25rem);
+  --t-lead: clamp(1.125rem, 1.125rem + 0.25 * var(--fluid), 1.375rem);
+}
+@media (min-width: 48rem) {
+  :root {
+    --cols: 12;
+    --inset: 0.75rem;
+  }
+}
+
+body {
+  line-height: 1.55;
+}
+
+/* ---------- The sheet ---------- */
+.page {
+  position: relative;
+  isolation: isolate;
+}
+.sheet {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter-left) var(--gutter-right);
+}
+.cols {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+:where(.cols, .box) > :where(:not(.cols, .box, .snap)) {
+  padding-inline: var(--inset);
+}
+
+.rules {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.rules i {
+  border-left: 1px solid var(--line);
+}
+.rules i:nth-child(n + 5) {
+  display: none;
+}
+.rules i:nth-child(4) {
+  border-right: 1px solid var(--line);
+}
+@media (min-width: 48rem) {
+  .rules i:nth-child(n + 5) {
+    display: block;
+  }
+  .rules i:nth-child(4) {
+    border-right: 0;
+  }
+  .rules i:last-child {
+    border-right: 1px solid var(--line);
+  }
+}
+
+/* ---------- Type ---------- */
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--t-h1);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+h1 > span {
+  display: block;
+}
+.nb {
+  white-space: nowrap;
+}
+.h1__b {
+  color: var(--muted);
+}
+h2 {
+  margin-top: var(--space-l);
+  font-size: var(--t-h2);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+h3 {
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+h4 {
+  font-size: var(--step-0);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.lead {
+  max-width: 40rem;
+  font-size: var(--t-lead);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Mono captions: figure numbers, sheet numbers, labels. Never under 12 px. */
+.label,
+.strip,
+.plot__cap,
+.fig__cap,
+.facts dt,
+.plate figcaption,
+.formats__meta,
+.sched__n,
+.sched__dur,
+.person__creds,
+.person__more,
+.field label,
+.site-menu a,
+.menu-button {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.label {
+  display: block;
+  color: var(--muted);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.button,
+.contact-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .text-link:hover {
+    color: var(--accent);
+  }
+  .button:hover,
+  .contact-form__submit:hover {
+    background: var(--accent);
+  }
+}
+
+/* ---------- Header ---------- */
+/* The bar lines up with the sheet until the sheet's margin would carry the wordmark out of the
+   corner; past that it runs the full width. */
+.site-header {
+  --edge: max(0px, (100% - var(--page-max)) / 2);
+  padding-left: calc(var(--edge) + var(--gutter-left) + var(--inset));
+  padding-right: calc(var(--edge) + var(--gutter-right) + var(--inset));
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 140rem) {
+  .site-header {
+    --edge: 0px;
+  }
+}
+.site-menu a,
+.menu-button {
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Hero: the title and FIG. 1 ---------- */
+.hero {
+  row-gap: var(--space-l);
+  padding-top: var(--space-m);
+  padding-bottom: var(--space-2xl);
+}
+.hero > * {
+  grid-column: 1 / -1;
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: var(--space-l);
+}
+
+.plot__cap,
+.fig__cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  color: var(--muted);
+}
+.plot__title,
+.fig__title {
+  flex: 1;
+}
+/* Corner marks: a short stroke along each edge at each corner. */
+.plot__field,
+.fig__body {
+  --m: 0.5rem;
+  --stroke: linear-gradient(var(--rule), var(--rule));
+  background:
+    var(--stroke) 0 0 / var(--m) 1px,
+    var(--stroke) 0 0 / 1px var(--m),
+    var(--stroke) 100% 0 / var(--m) 1px,
+    var(--stroke) 100% 0 / 1px var(--m),
+    var(--stroke) 0 100% / var(--m) 1px,
+    var(--stroke) 0 100% / 1px var(--m),
+    var(--stroke) 100% 100% / var(--m) 1px,
+    var(--stroke) 100% 100% / 1px var(--m);
+  background-repeat: no-repeat;
+}
+.plot__field {
+  margin-top: var(--space-xs);
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-m);
+}
+
+.delta-nav {
+  --delta-number-display: block;
+  --delta-label-size: var(--step--1);
+}
+.delta-labels a {
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+.delta-label__n {
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+/* Two scales on the plot, read off the mark itself: along the top, the seven stations (the x of
+   each end); down the side, the stem's top, the three forks, and its foot. */
+.delta-figure::before,
+.delta-figure::after {
+  --tick: linear-gradient(var(--rule), var(--rule));
+  content: '';
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.delta-figure::before {
+  left: 0;
+  right: 0;
+  top: -0.875rem;
+  height: 0.375rem;
+  background-image: var(--tick), var(--tick), var(--tick), var(--tick), var(--tick), var(--tick), var(--tick), var(--tick);
+  background-size:
+    1px 100%,
+    1px 100%,
+    1px 100%,
+    1px 100%,
+    1px 100%,
+    1px 100%,
+    1px 100%,
+    100% 1px;
+  background-position:
+    2.3% 0,
+    15.8% 0,
+    30.6% 0,
+    50% 0,
+    69.4% 0,
+    84.2% 0,
+    97.7% 0,
+    0 100%;
+}
+.delta-figure::after {
+  top: 0;
+  bottom: 0;
+  left: -0.875rem;
+  width: 0.375rem;
+  background-image: var(--tick), var(--tick), var(--tick), var(--tick), var(--tick), var(--tick);
+  background-size:
+    100% 1px,
+    100% 1px,
+    100% 1px,
+    100% 1px,
+    100% 1px,
+    1px 100%;
+  background-position:
+    0 2.3%,
+    0 32%,
+    0 43.1%,
+    0 52.6%,
+    0 97.8%,
+    100% 0;
+}
+/* The intro plots them: the side scale comes down with the pen, the top scale opens outward
+   as the strands spread. Both fill backwards from the finished sheet. */
+html.intro .delta-figure::after {
+  animation: plot-down var(--intro-draw) var(--intro-start) cubic-bezier(0.35, 0.1, 0.45, 1) both;
+}
+html.intro .delta-figure::before {
+  animation: plot-out var(--intro-draw) calc(var(--intro-start) + 0.3 * var(--intro-draw)) var(--ease-out) both;
+}
+@keyframes plot-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes plot-out {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ---------- Sheet heads ---------- */
+.head {
+  position: relative;
+  padding-top: var(--space-s);
+}
+.head__rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--rule);
+}
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  color: var(--muted);
+}
+.strip__n {
+  color: var(--ink);
+  font-weight: 500;
+}
+[data-current] .strip__n {
+  color: var(--accent);
+}
+.strip__s {
+  margin-left: auto;
+}
+.head__sub {
+  max-width: 24rem;
+  margin-top: var(--space-xs);
+  font-size: var(--t-lead);
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+/* ---------- Shared parts ---------- */
+/* Hairline rows, rule to rule. */
+.notes,
+.facts,
+.formats,
+.sched,
+.commit {
+  border-top: 1px solid var(--line);
+}
+.notes {
+  counter-reset: note;
+}
+.notes li,
+.facts > div,
+.formats li,
+.sched li,
+.commit li {
+  padding: 0.75rem var(--inset);
+  border-bottom: 1px solid var(--line);
+}
+.notes li {
+  counter-increment: note;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+}
+.notes li::before {
+  content: counter(note, decimal-leading-zero);
+  padding-top: 0.3em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin-top: 0.125rem;
+}
+.facts--plain dt {
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+.ticks {
+  margin-top: var(--space-s);
+}
+.ticks li {
+  position: relative;
+  padding-block: 0.2rem;
+  padding-left: 1.25rem;
+}
+.ticks li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1em;
+  width: 0.625rem;
+  height: 1px;
+  background: var(--rule);
+}
+.group > .label,
+.group > h3 {
+  margin-bottom: var(--space-s);
+}
+.group > h3 + p {
+  margin-top: calc(-1 * var(--space-2xs));
+  margin-bottom: var(--space-m);
+}
+.svc {
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--line);
+}
+.svc h3,
+.formats h3 {
+  margin-top: var(--space-xs);
+}
+.svc p {
+  margin-top: var(--space-xs);
+}
+
+/* ---------- Stage sections and FIG. 2 ---------- */
+.st {
+  padding-bottom: var(--space-3xl);
+}
+.st > * {
+  grid-column: 1 / -1;
+}
+.st > * + * {
+  margin-top: var(--space-l);
+}
+.st > .svc + .svc {
+  margin-top: var(--space-xl);
+}
+.formats h3 {
+  font-size: var(--step-0);
+  letter-spacing: -0.01em;
+}
+.formats li > .label {
+  color: var(--muted);
+}
+.formats__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-block: 0.25rem 0.5rem;
+  color: var(--muted);
+}
+.action .text-link {
+  margin-left: 0.25rem;
+}
+
+.fig {
+  --S: 1; /* columns from the left edge of the figure to the stem */
+  --fig-stroke: 4.6; /* in viewBox units: about 1.75 px at this size */
+  --fig-max: 34svh;
+  position: relative;
+  margin-bottom: var(--space-xl);
+}
+.rules--inner {
+  display: none;
+}
+.fig__cap {
+  padding: 0.5rem var(--inset);
+}
+.fig__body {
+  --pad: 0.625rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  padding-block: var(--pad);
+}
+.fig__draw {
+  position: relative;
+  grid-column: 1 / span var(--S);
+}
+.fig__draw svg {
+  width: 100%;
+  height: auto;
+  max-height: var(--fig-max);
+  overflow: visible;
+}
+.fig path {
+  fill: none;
+  stroke-linecap: round;
+}
+.pencil {
+  stroke: var(--rule);
+  stroke-width: 1px;
+  stroke-dasharray: 1 4;
+  vector-effect: non-scaling-stroke;
+}
+.ink {
+  stroke: var(--accent);
+  stroke-width: var(--fig-stroke);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1.01 * (1 - var(--on, 1)));
+}
+/* The dimension chain: one column wide, from the stem to the next rule. */
+.fig__dim {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  bottom: 0;
+  width: calc(100% / var(--S));
+}
+.ext,
+.chain {
+  position: absolute;
+  display: block;
+}
+.ext {
+  left: 0;
+  top: var(--y);
+  width: 100%;
+  border-top: 1px solid var(--rule);
+  transform-origin: 0 0;
+  scale: var(--on, 1) 1;
+}
+.ext--minor {
+  width: 50%;
+}
+/* A node on the stem where the line leaves it, and a tick where it meets the chain. */
+.ext::before {
+  content: '';
+  position: absolute;
+  left: -0.1875rem;
+  top: -0.25rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ground);
+}
+.ext:not(.ext--minor)::after {
+  content: '';
+  position: absolute;
+  right: -0.375rem;
+  top: -1px;
+  width: 0.75rem;
+  border-top: 1px solid var(--ink);
+  rotate: -45deg;
+}
+.chain {
+  right: 0;
+  top: var(--y1);
+  height: calc(var(--y2) - var(--y1));
+  border-right: 1px solid var(--rule);
+  transform-origin: 0 0;
+  scale: 1 var(--on, 1);
+}
+.fig__notes {
+  grid-column: calc(var(--S) + 2) / -1;
+  display: grid;
+  grid-template-rows: var(--rows);
+}
+/* Exactly as tall as the drawing, so each label centres on its span. Below 20rem (in practice,
+   type enlarged on a phone) the labels keep their own height instead and nothing can collide. */
+@media (min-width: 20rem) {
+  .fig__notes {
+    /* Out of flow, so its own height cannot stretch the row: its box is its grid area. */
+    position: absolute;
+    inset: 0;
+  }
+}
+.note {
+  position: relative;
+  align-self: center;
+  display: grid;
+  padding-inline: var(--inset);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  opacity: var(--on, 1);
+}
+.note:nth-child(1) {
+  grid-row: 2;
+}
+.note:nth-child(2) {
+  grid-row: 3;
+}
+.note:nth-child(3) {
+  grid-row: 4;
+}
+.note__n {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  top: 0;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.note__name {
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.note__dur {
+  color: var(--muted);
+}
+/* With script the strands are graphite and the stage being read is oxblood. */
+.fig[data-step] .ink {
+  stroke: var(--ink);
+}
+.fig[data-step='1'] .ink[data-k='1'],
+.fig[data-step='2'] .ink[data-k='2'],
+.fig[data-step='3'] .ink[data-k='3'],
+.fig[data-step='4'] .ink[data-k='4'] {
+  stroke: var(--accent);
+}
+.fig[data-step='1'] .note[data-stage='1'] .note__n,
+.fig:is([data-step='2'], [data-step='3']) .note[data-stage='2'] .note__n,
+.fig[data-step='4'] .note[data-stage='3'] .note__n {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Stepped drawing: script.ts marks the parts whose step has been reached with data-on. It runs
+   where the figure stays in view (beside the text, or stuck under the header on a phone held
+   upright); elsewhere, and whenever motion is off, the drawing is simply complete. */
+@media (min-width: 48rem), (min-width: 20rem) and (min-height: 30.01rem) {
+  html.motion-ok .fig[data-step] [data-k]:not([data-on]) {
+    --on: 0;
+  }
+  html.motion-ok .fig[data-live] .ink,
+  html.motion-ok .fig[data-live] .chain {
+    transition:
+      stroke-dashoffset 0.9s var(--ease-in-out),
+      scale 0.9s var(--ease-in-out);
+  }
+  html.motion-ok .fig[data-live] .ext {
+    transition: scale 0.4s var(--ease-out);
+  }
+  html.motion-ok .fig[data-live] .ext--last {
+    transition-delay: 0.6s;
+  }
+  html.motion-ok .fig[data-live] .note {
+    transition: opacity 0.5s 0.2s ease;
+  }
+}
+
+/* A phone held upright: the figure is a band stuck under the header, four columns wide, and
+   moves one step as each section arrives. */
+@media (max-width: 47.99rem) and (min-width: 20rem) and (min-height: 30.01rem) {
+  .fig {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    border-bottom: 1px solid var(--rule);
+    background: var(--ground);
+  }
+  .rules--inner {
+    display: grid;
+  }
+  .st {
+    scroll-margin-top: calc(var(--header-h) + min(34svh, (100vw - var(--gutter-left) - var(--gutter-right)) * 0.492) + 4.5rem);
+  }
+}
+@media (min-width: 30rem) {
+  .fig {
+    --fig-stroke: 3;
+  }
+}
+
+@media (min-width: 48rem) {
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+  .st {
+    --cols: 6;
+    grid-column: 1 / span 6;
+  }
+  .fig {
+    --cols: 6;
+    --S: 2;
+    --fig-stroke: 3;
+    --fig-max: calc(100svh - var(--header-h) - 6.5rem);
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-xs));
+    grid-column: 7 / -1;
+    grid-row: 1 / span 4;
+    margin-bottom: var(--space-3xl);
+  }
+  .fig__cap {
+    padding-top: var(--space-s);
+  }
+  .fig__body {
+    --pad: var(--space-m);
+  }
+}
+@media (min-width: 64rem) {
+  .st {
+    --cols: 5;
+    grid-column: 1 / span 5;
+  }
+  .fig {
+    --fig-stroke: 2.2;
+  }
+  .note {
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 64rem) and (min-height: 46rem) {
+  .fig {
+    --S: 3;
+    --fig-stroke: 1.5;
+  }
+}
+
+/* Scrubbed drawing: beside the text, each part is tied to the section whose step it is, and the
+   scroll position draws it. */
+@supports (animation-timeline: view()) and (timeline-scope: --t) {
+  @media (min-width: 48rem) {
+    .stages {
+      timeline-scope: --st-1, --st-2, --st-3, --st-4;
+    }
+    #diagnose {
+      view-timeline: --st-1;
+    }
+    #build {
+      view-timeline: --st-2;
+    }
+    #train {
+      view-timeline: --st-3;
+    }
+    #sustain {
+      view-timeline: --st-4;
+    }
+    .fig [data-k='1'] {
+      --tl: --st-1;
+    }
+    .fig [data-k='2'] {
+      --tl: --st-2;
+    }
+    .fig [data-k='3'] {
+      --tl: --st-3;
+    }
+    .fig [data-k='4'] {
+      --tl: --st-4;
+    }
+    html.motion-ok .fig .ink {
+      transition: none;
+      animation: fig-ink linear both;
+      animation-timeline: var(--tl);
+      animation-range: entry 25% entry 90%;
+    }
+    html.motion-ok .fig .chain {
+      transition: none;
+      animation: fig-chain linear both;
+      animation-timeline: var(--tl);
+      animation-range: entry 25% entry 90%;
+    }
+    html.motion-ok .fig .ext {
+      transition: none;
+      animation: fig-ext linear both;
+      animation-timeline: var(--tl);
+      animation-range: entry 25% entry 45%;
+    }
+    html.motion-ok .fig .ext--last {
+      animation-range: entry 80% entry 100%;
+    }
+    html.motion-ok .fig .note {
+      transition: none;
+      animation: fig-note linear both;
+      animation-timeline: var(--tl);
+      animation-range: entry 30% entry 60%;
+    }
+  }
+}
+@keyframes fig-ink {
+  from {
+    stroke-dashoffset: 1.01;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fig-chain {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes fig-ext {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes fig-note {
+  from {
+    opacity: 0;
+    translate: -0.375rem 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- Approach, partners, contact ---------- */
+.sec {
+  row-gap: var(--space-l);
+  padding-bottom: var(--space-3xl);
+}
+.sec > *,
+.body > * {
+  grid-column: 1 / -1;
+}
+.body {
+  row-gap: var(--space-xl);
+}
+
+.sched li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  row-gap: 0.25rem;
+}
+.sched li > * {
+  grid-column: 2;
+}
+.sched li > .sched__n {
+  grid-column: 1;
+  padding-top: 0.3em;
+  color: var(--muted);
+}
+.sched__dur {
+  color: var(--muted);
+}
+.commit li > .label {
+  margin-bottom: var(--space-xs);
+}
+.commit p {
+  margin-top: 0.25rem;
+}
+
+.story {
+  max-width: 40rem;
+}
+.people {
+  --per: 4; /* columns each partner takes */
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  row-gap: var(--space-xl);
+}
+.person {
+  grid-column: span var(--per);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+/* The plate is two columns wide; its caption stands beside it while there is room. */
+.plate {
+  display: flex;
+  align-items: flex-end;
+}
+.plate img {
+  flex: none;
+  width: calc(200% / var(--per));
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+}
+.plate figcaption {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0 var(--inset);
+  color: var(--muted);
+}
+.person__text,
+.person__bio p {
+  padding-inline: var(--inset);
+}
+.person__text {
+  padding-top: var(--space-m);
+}
+.person h3 {
+  letter-spacing: -0.02em;
+}
+.person__role {
+  margin-top: 0.125rem;
+  color: var(--muted);
+}
+.person__creds {
+  margin-top: var(--space-s);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--muted);
+}
+.person__creds li + li {
+  margin-top: 0.125rem;
+}
+.person__more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: var(--space-xs);
+  padding: 0 0 0 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 500;
+  cursor: pointer;
+}
+html:not(.js) .person__more {
+  display: none;
+}
+/* A plus that turns to a minus while the biography is open. */
+.person__more::before,
+.person__more::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(50% - 0.5px);
+  width: 0.6875rem;
+  height: 1px;
+  background: currentColor;
+}
+.person__more::after {
+  rotate: 90deg;
+}
+html.motion-ok .person__more::after {
+  transition: rotate 0.3s var(--ease-out);
+}
+.person__more[aria-expanded='true']::after {
+  rotate: 0deg;
+}
+.person__bio p {
+  padding-top: var(--space-xs);
+  padding-bottom: var(--space-s);
+}
+
+.contact__heading {
+  font-size: var(--t-h2);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.contact__copy .lead {
+  margin-top: var(--space-m);
+}
+.contact__response {
+  margin-top: var(--space-l);
+}
+.contact-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-m);
+}
+.field label {
+  display: block;
+  padding: 0 var(--inset) 0.375rem;
+  color: var(--muted);
+}
+.field input,
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem var(--inset);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--ink);
+  /* 16 px or more, so iOS does not zoom the page when a field takes focus. */
+  font-size: max(1rem, var(--step-0));
+}
+.field textarea {
+  resize: vertical;
+}
+.field [aria-invalid='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.field__error {
+  padding: 0.375rem var(--inset) 0;
+  font-size: var(--step--1);
+  color: var(--accent);
+}
+.contact-form__submit {
+  justify-self: start;
+}
+.contact-form__note {
+  padding: var(--space-s) var(--inset);
+  border: 1px solid var(--rule);
+}
+.contact-form__note:empty {
+  display: none;
+}
+
+/* ---------- Footer: the title block ---------- */
+.foot {
+  padding-bottom: max(var(--space-xl), env(safe-area-inset-bottom, 0px));
+}
+.block {
+  --wm-cap: 1rem;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.block__cell {
+  grid-column: 1 / -1;
+  padding-block: var(--space-s) var(--space-m);
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  font-size: var(--step--1);
+}
+.block__cell + .block__cell {
+  border-top: 1px solid var(--rule);
+}
+.block__cell--mark {
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-l);
+}
+.block__cell .label {
+  margin-bottom: var(--space-xs);
+}
+.block__cell p {
+  max-width: 28rem;
+}
+.block__links {
+  display: grid;
+  justify-items: start;
+}
+
+/* ---------- Two columns of four: large phones ---------- */
+@media (min-width: 30rem) {
+  .contact-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field,
+  .contact-form__submit,
+  .contact-form__note {
+    grid-column: 1 / -1;
+  }
+  .field--half {
+    grid-column: auto;
+  }
+  /* The two half fields share the rule between them. */
+  .field--half + .field--half :is(input, select) {
+    width: calc(100% + 1px);
+    margin-left: -1px;
+  }
+  .block__cell--design {
+    grid-column: 1 / span 2;
+    border-right: 0;
+  }
+  .block__cell--links {
+    grid-column: 3 / -1;
+  }
+}
+
+/* ---------- Twelve columns ---------- */
+@media (min-width: 48rem) {
+  .hero {
+    padding-top: var(--space-l);
+  }
+  .hero h1 {
+    grid-column: 1 / span 10;
+  }
+  .hero__copy {
+    grid-column: 1 / span 7;
+  }
+  .hero__notes {
+    grid-column: 9 / -1;
+    align-self: end;
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    padding-inline: 0;
+  }
+  .facts dt {
+    grid-column: 1 / span 2;
+    padding: 0.2em var(--inset) 0;
+  }
+  .facts dd {
+    grid-column: 3 / -1;
+    margin-top: 0;
+    padding-inline: var(--inset);
+  }
+
+  .sched li {
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    align-items: baseline;
+    padding-inline: 0;
+  }
+  .sched li > * {
+    padding-inline: var(--inset);
+  }
+  .sched li > .sched__n {
+    grid-column: 1;
+  }
+  .sched li > h4 {
+    grid-column: 2 / span 3;
+  }
+  .sched li > p {
+    grid-column: 5 / span 5;
+  }
+  .sched li > .sched__dur {
+    grid-column: 10 / -1;
+  }
+  .commit {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .commit li + li {
+    border-left: 1px solid var(--line);
+  }
+  .group--terms {
+    grid-column: 1 / span 9;
+  }
+
+  .block__cell {
+    border-right: 0;
+  }
+  .block__cell--mark {
+    grid-column: 1 / span 4;
+  }
+  .block__cell--note {
+    grid-column: 5 / -1;
+    border-top: 0;
+    border-right: 1px solid var(--rule);
+  }
+  .block__cell--design {
+    grid-column: 1 / span 4;
+  }
+  .block__cell--links {
+    grid-column: 5 / -1;
+    border-right: 1px solid var(--rule);
+  }
+  .block__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .sec > .head {
+    grid-column: 1 / span 3;
+  }
+  /* The rule at the head of these sheets crosses all twelve columns. */
+  .sec .head__rule {
+    right: -300%;
+  }
+  .body {
+    --cols: 9;
+    grid-column: 4 / -1;
+    padding-top: var(--space-s);
+  }
+  .body > .lead {
+    grid-column: 1 / span 7;
+  }
+  .sched li > h4 {
+    grid-column: 2 / span 2;
+  }
+  .sched li > p {
+    grid-column: 4 / span 4;
+  }
+  .sched li > .sched__dur {
+    grid-column: 8 / -1;
+  }
+  .group--terms {
+    grid-column: 1 / span 7;
+  }
+  .story {
+    grid-column: 1 / span 6;
+  }
+  .people {
+    --per: 3;
+  }
+
+  .contact__copy {
+    grid-column: 1 / span 4;
+  }
+  .contact__form {
+    grid-column: 5 / -1;
+  }
+
+  .block__cell--mark {
+    grid-column: 1 / span 3;
+  }
+  .block__cell--note {
+    grid-column: 4 / span 4;
+    border-right: 0;
+  }
+  .block__cell--design {
+    grid-column: 8 / span 2;
+    border-top: 0;
+  }
+  .block__cell--links {
+    grid-column: 10 / -1;
+    border-top: 0;
+  }
+  .block__links {
+    display: grid;
+  }
+}
+
+/* The title beside FIG. 1. */
+@media (min-width: 72rem) {
+  .hero {
+    grid-template-rows: auto auto 1fr;
+    min-height: min(100svh - var(--header-h), 52rem);
+    padding-top: var(--space-xl);
+  }
+  .hero h1 {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+  .hero__copy {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+  }
+  .hero__notes {
+    grid-column: 1 / span 4;
+    grid-row: 3;
+  }
+  .plot {
+    grid-column: 6 / -1;
+    grid-row: 1 / span 3;
+  }
+  /* The intro sets the wordmark under the mark at 1.33 times its width. Off-centre on the page,
+     the mark stays small enough for that to fit inside the right edge of the screen. */
+  .plot .delta-nav {
+    --delta-w: min(40rem, (100% + 2 * var(--inset) + 2 * var(--gutter-right)) / 1.34);
+  }
+}
+@media (min-width: 80rem) {
+  .plot {
+    grid-column: 7 / -1;
+  }
+}

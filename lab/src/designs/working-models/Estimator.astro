@@ -1,0 +1,145 @@
+---
+// Model 1: the task-cost estimator.
+//
+// It multiplies the visitor's own numbers and nothing else: people x hours each per week x weeks
+// per year gives hours per year, and that x a loaded hourly cost gives cost per year. One optional
+// input, the share of that time the visitor thinks could be removed, splits both. There are no
+// default figures, no currency, and nothing is stored or sent (see estimator.ts).
+//
+// The controls are not inside a <form>, so pressing Enter cannot submit the numbers anywhere.
+// Without script the inputs are not shown at all: the sum is given in words instead.
+import { estimator as m, type EstimatorField } from './models';
+
+const inputIds = [...m.fields, m.share].map((f) => `est-${f.id}`).join(' ');
+const field = (f: EstimatorField) => ({
+  ...f,
+  id: `est-${f.id}`,
+  hintId: `est-${f.id}-hint`,
+});
+---
+
+<figure class="fig" data-reveal>
+  <div class="model model--live est" role="group" aria-labelledby="est-title" data-estimator>
+    <div class="model__bar">
+      <span class="model__kicker"><span class="model__mark" aria-hidden="true"></span>{m.kicker}</span>
+      <span class="model__name">{m.name}</span>
+    </div>
+
+    <div class="model__body">
+    <h3 class="model__title" id="est-title">{m.title}</h3>
+    <p class="model__intro needs-js">{m.intro}</p>
+    <p class="model__intro no-js">{m.noScript}</p>
+
+    <div class="est__fields needs-js">
+      {
+        m.fields.map(field).map((f) => (
+          <div class="num" data-field={f.id}>
+            <label for={f.id}>{f.label}</label>
+            <input
+              id={f.id}
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="next"
+              placeholder={f.example}
+              maxlength={f.maxLength}
+              aria-describedby={f.hintId}
+              data-max={f.max}
+              data-too-large={f.tooLarge}
+            />
+            <p class="num__hint" id={f.hintId} aria-live="polite" data-hint={f.hint}>
+              {f.hint}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="est__flag needs-js" data-flag hidden>{m.example.flag}</p>
+
+    <output class="est__out needs-js" for={inputIds} aria-live="polite">
+      <span class="led">
+        <span class="led__label">{m.results.hours}</span>
+        <span class="led__value" data-out="hours">
+          <span class="led__wash" aria-hidden="true"></span>
+          <span class="led__num" data-num aria-hidden="true">--</span>
+          <span class="visually-hidden" data-pending>{m.results.pending}</span>
+        </span>
+      </span>
+      <span class="led">
+        <span class="led__label">
+          {m.results.cost}
+          <span class="led__note">{m.results.costNote}</span>
+        </span>
+        <span class="led__value" data-out="cost">
+          <span class="led__wash" aria-hidden="true"></span>
+          <span class="led__num" data-num aria-hidden="true">--</span>
+          <span class="visually-hidden" data-pending>{m.results.pending}</span>
+        </span>
+      </span>
+    </output>
+
+    <dl class="est__work">
+      <dt>{m.working.heading}</dt>
+      <dd data-work="hours">{m.working.hours}</dd>
+      <dd data-work="cost">{m.working.cost}</dd>
+    </dl>
+
+    <div class="est__share needs-js">
+      {
+        [field(m.share)].map((f) => (
+          <div class="num num--share" data-field={f.id}>
+            <label for={f.id}>{f.label}</label>
+            <input
+              id={f.id}
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="done"
+              placeholder={f.example}
+              maxlength={f.maxLength}
+              aria-describedby={f.hintId}
+              data-max={f.max}
+              data-too-large={f.tooLarge}
+            />
+            <p class="num__hint" id={f.hintId} aria-live="polite" data-hint={f.hint}>
+              {f.hint}
+            </p>
+          </div>
+        ))
+      }
+      <div class="bar" aria-hidden="true" data-bar>
+        <span class="bar__track"><span class="bar__fill"></span></span>
+        <span class="bar__scale"><span>0</span><span>50</span><span>100</span></span>
+      </div>
+      <output class="est__split" for={inputIds} aria-live="polite">
+        <span class="split split--removed" data-split="removed">
+          <span class="split__k">{m.split.removed}</span>
+          <span class="split__v" data-h aria-hidden="true">--</span>
+          <span class="split__v split__v--cost" data-c></span>
+          <span class="visually-hidden" data-pending>{m.results.pending}</span>
+        </span>
+        <span class="split split--kept" data-split="kept">
+          <span class="split__k">{m.split.kept}</span>
+          <span class="split__v" data-h aria-hidden="true">--</span>
+          <span class="split__v split__v--cost" data-c></span>
+          <span class="visually-hidden" data-pending>{m.results.pending}</span>
+        </span>
+      </output>
+    </div>
+
+    <div class="model__foot needs-js">
+      <p class="model__note">{m.privacy}</p>
+      <div class="model__actions">
+        <button class="btn" type="button" data-example>{m.example.button}</button>
+        <button class="btn" type="button" data-clear>{m.example.clear}</button>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <figcaption class="fig__caption">{m.tie}</figcaption>
+</figure>

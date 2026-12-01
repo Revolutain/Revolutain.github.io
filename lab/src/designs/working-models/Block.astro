@@ -1,0 +1,20 @@
+---
+// One block of the prose column: an optional side head and a body.
+// Narrow, the head sits above the body. From 80rem it hangs in the left rail, like the side heads
+// of a specification, and every body shares one left edge.
+interface Props {
+  /** The side head. Leave out for a block with none (a lead paragraph, say). */
+  label?: string;
+  /** Heading level of the side head. */
+  level?: 3 | 4;
+  class?: string;
+}
+
+const { label, level = 3, class: className } = Astro.props;
+const Heading = `h${level}` as 'h3' | 'h4';
+---
+
+<div class:list={['block', className]}>
+  {label && <Heading class="block__label">{label}</Heading>}
+  <div class="block__body"><slot /></div>
+</div>

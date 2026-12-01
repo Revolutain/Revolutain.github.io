@@ -1,0 +1,35 @@
+---
+// One plate on the rail. The 1984 Wax Lake frame is withheld: its licence was not confirmed.
+import manifest from './images.json';
+
+interface Props {
+  name: string;
+  alt: string;
+  sizes?: string;
+  loading?: 'eager' | 'lazy';
+}
+
+const { name, alt, sizes = '(min-width: 72rem) 22vw, 78vw', loading = 'lazy' } = Astro.props;
+if (name === 'plate-1984') throw new Error('plate-1984 is withheld; its licence was not confirmed');
+
+const shot = manifest[name as keyof typeof manifest];
+if (!shot) throw new Error(`Unknown image: ${name}`);
+
+const url = (w: number, ext: string) => `/img/didone-on-wine/${name}-${w}.${ext}`;
+const set = (ext: string) => shot.widths.map((w) => `${url(w, ext)} ${w}w`).join(', ');
+const largest = shot.widths[shot.widths.length - 1];
+---
+
+<picture>
+  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+  <img
+    src={url(largest, 'jpg')}
+    srcset={set('jpg')}
+    sizes={sizes}
+    width={shot.width}
+    height={shot.height}
+    alt={alt}
+    loading={loading}
+    decoding="async"
+  />
+</picture>

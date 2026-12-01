@@ -1,0 +1,157 @@
+---
+// The engagement timeline: three stations on one ordered line, each a disclosure that opens in
+// place. Names, summaries, and durations come from `stages`; what opens comes from the matching
+// sections. The line shows order only. Nothing here is a schedule: the source gives durations in
+// words, so they are shown in words and the line carries no scale.
+//
+// Markup is the kit disclosure (one open at a time through data-disclosure-group). Without script
+// every stage is open, each under its own name.
+import { build, diagnose, labels, pageOrder, stages, sustain, train } from '../../content/site';
+import type { Fact, SectionId } from '../../content/site';
+import Facts from './Facts.astro';
+
+interface Term {
+  name: string;
+  note: string;
+}
+
+interface Group {
+  heading: string;
+  items?: readonly string[];
+  terms?: Term[];
+  /** Spans both text columns, with each name beside its note. */
+  wide?: boolean;
+}
+
+interface Detail {
+  eyebrow: string;
+  facts: readonly Fact[];
+  groups: Group[];
+  /** The sections that hold this stage in full. */
+  sections: SectionId[];
+}
+
+// The stage already states its duration, so the "How long" fact is not repeated in the panel.
+const howLong = diagnose.facts[0].label;
+const rest = (facts: readonly Fact[]) => facts.filter((fact) => fact.label !== howLong);
+
+const detail: Partial<Record<SectionId, Detail>> = {
+  diagnose: {
+    eyebrow: diagnose.eyebrow,
+    facts: rest(diagnose.facts),
+    groups: [
+      { heading: diagnose.whatWeDo.heading, items: diagnose.whatWeDo.items },
+      { heading: diagnose.whatYouReceive.heading, items: diagnose.whatYouReceive.items },
+    ],
+    sections: ['diagnose'],
+  },
+  build: {
+    eyebrow: build.eyebrow,
+    facts: rest(build.facts),
+    groups: [
+      { heading: labels.build, terms: build.services.map((service) => ({ name: service.name, note: service.summary })) },
+      { heading: labels.train, terms: train.formats.map((format) => ({ name: format.name, note: format.length })) },
+    ],
+    sections: ['build', 'train'],
+  },
+  sustain: {
+    eyebrow: sustain.eyebrow,
+    facts: rest(sustain.facts),
+    groups: [
+      {
+        heading: diagnose.whatWeDo.heading,
+        terms: sustain.services.map((service) => ({ name: service.name, note: service.summary })),
+        wide: true,
+      },
+    ],
+    sections: ['sustain'],
+  },
+};
+
+const number = (id: SectionId) => String(pageOrder.indexOf(id) + 1).padStart(2, '0');
+---
+
+<div class="timeline" data-timeline data-enter>
+  <p class="timeline__note">Three stages, in order. The line is not drawn to scale.</p>
+  <ol class="timeline__stages" role="list">
+    {
+      stages.map((stage, i) => {
+        const d = detail[stage.id];
+        if (!d) return null;
+        return (
+          <li class="stage" style={`--i:${i}`} data-disclosure data-disclosure-group="engagement" data-open={i === 0 ? '' : undefined}>
+            <div class="stage__head">
+              <span class="stage__station" aria-hidden="true" />
+              <p class="stage__eyebrow">{d.eyebrow}</p>
+              <h3 class="stage__name">
+                <button
+                  class="stage__button"
+                  type="button"
+                  data-disclosure-button
+                  aria-expanded="true"
+                  aria-controls={`stage-${stage.id}`}
+                >
+                  <span>{stage.name}</span>
+                  <span class="stage__caret" aria-hidden="true" />
+                </button>
+              </h3>
+              <p class="stage__summary">{stage.summary}</p>
+              <dl class="stage__duration">
+                <dt>{howLong}</dt>
+                <dd>{stage.duration}</dd>
+              </dl>
+            </div>
+            <div class="disclosure__panel stage__panel" id={`stage-${stage.id}`}>
+              <div class="disclosure__inner">
+                <div class="stage__sheet">
+                  <div class="stage__body">
+                    <p class="stage__title">
+                      <span>{d.eyebrow}</span>
+                      {stage.name}
+                    </p>
+                    {d.groups.map((group) => (
+                      <div class:list={['stage__group', { 'stage__group--wide': group.wide }]}>
+                        <h4>{group.heading}</h4>
+                        {group.items && (
+                          <ul class="rows" role="list">
+                            {group.items.map((item) => (
+                              <li>{item}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {group.terms && (
+                          <dl class="terms">
+                            {group.terms.map((term) => (
+                              <div>
+                                <dt>{term.name}</dt>
+                                <dd>{term.note}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        )}
+                      </div>
+                    ))}
+                    <div class="stage__group stage__group--facts">
+                      <Facts facts={d.facts} />
+                      <p class="stage__more">
+                        <span class="label">In full</span>
+                        {d.sections.map((id) => (
+                          <a class="text-link" href={`#${id}`}>
+                            <span class="stage__more-n" aria-hidden="true">
+                              {number(id)}
+                            </span>
+                            {labels[id]}
+                          </a>
+                        ))}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>

@@ -1,0 +1,323 @@
+---
+// Didone on Wine. Public-domain satellite deltas run full-bleed under Bodoni capitals.
+// The opening image is revealed through a widening delta during the intro; the finished
+// page, including reduced motion and no script, shows that image already open.
+// The rail is the module: four plates in date order, a scroll-snap strip on a phone,
+// with Previous and Next so it is not hover-only. plate-1984 is withheld.
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+import bodoni from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2?url';
+import { approach, build, contact, diagnose, footer, hero, meta, partners, sustain, train } from '../../content/site';
+import BaseLayout from '../../kit/BaseLayout.astro';
+import ContactForm from '../../kit/ContactForm.astro';
+import DeltaNav from '../../kit/DeltaNav.astro';
+import Font from '../../kit/Font.astro';
+import FooterBasics from '../../kit/FooterBasics.astro';
+import SiteHeader from '../../kit/SiteHeader.astro';
+import { designBySlug, designs } from '../registry';
+import Bleed from './Bleed.astro';
+import Shot from './Shot.astro';
+import './style.css';
+
+const design = designBySlug('didone-on-wine');
+const plates = [
+  { name: 'plate-1976', alt: 'River delta, Landsat, 1976', caption: '1976 - Landsat' },
+  { name: 'plate-2001', alt: 'River delta, ASTER, 24 May 2001', caption: '24 May 2001 - ASTER' },
+  { name: 'plate-2014', alt: 'Wax Lake delta, 2014', caption: '2014 - Wax Lake' },
+  { name: 'plate-2020', alt: 'Barataria, Landsat 8, 2 October 2020', caption: '2 October 2020 - Landsat 8, Barataria' },
+] as const;
+---
+
+<BaseLayout slug={design.slug} title={meta.title} description={meta.description} themeColor={design.themeColor} scheme={design.ground}>
+  <Fragment slot="head">
+    <Font family="Bodoni Moda" src={bodoni} weight="400 900" preload fallback={{ local: 'Georgia', sizeAdjust: '92%' }} />
+    <Font family="Archivo" src={archivo} weight="100 900" preload fallback={{ local: 'Arial', sizeAdjust: '100%' }} />
+  </Fragment>
+
+  <SiteHeader />
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__media">
+        <Bleed wide="cover-wide" tall="cover-tall" alt="River delta, ASTER, 24 May 2001" loading="eager" fetchpriority="high" />
+      </div>
+      <div class="hero__stage">
+        <DeltaNav />
+        <div class="hero__copy" data-intro="late">
+          <ul class="hero__status" role="list">
+            {hero.status.map((item) => <li>{item}</li>)}
+          </ul>
+          <h1 id="hero-title">
+            <span>{hero.titleLines[0]}</span>
+            <span>{hero.titleLines[1]}</span>
+          </h1>
+          <p class="hero__lead">{hero.lead}</p>
+          <div class="hero__actions">
+            <a class="button" href={hero.primaryAction.href}>{hero.primaryAction.label}</a>
+            <a class="text-link" href={hero.secondaryAction.href}>{hero.secondaryAction.label}</a>
+          </div>
+          <p class="credit">ASTER, 24 May 2001</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="plates" aria-labelledby="plates-title" data-intro="late">
+      <div class="plates__bar">
+        <p id="plates-title" class="eyebrow">River deltas from orbit</p>
+        <div class="plates__nav">
+          <button type="button" data-rail-prev>Previous</button>
+          <button type="button" data-rail-next>Next</button>
+        </div>
+      </div>
+      <div class="plates__rail" id="delta-rail" data-rail tabindex="0">
+        {
+          plates.map((plate) => (
+            <figure class="plates__item" data-rail-item>
+              <Shot name={plate.name} alt={plate.alt} />
+              <figcaption>{plate.caption}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="course" data-intro="late">
+      <section class="sheet" id="diagnose" aria-labelledby="diagnose-title">
+        <div class="sheet__inner">
+          <p class="sheet__kicker"><span class="sheet__n">01</span> <span class="eyebrow">{diagnose.eyebrow}</span></p>
+          <h2 id="diagnose-title">{diagnose.title}</h2>
+          <span class="rule" data-reveal="rule" aria-hidden="true"></span>
+          <p class="lead">{diagnose.lead}</p>
+          <dl class="facts">
+            {
+              diagnose.facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <h3>{diagnose.service}</h3>
+          <div class="pair">
+            <div>
+              <h4>{diagnose.whatWeDo.heading}</h4>
+              <ul class="ticks" role="list">
+                {diagnose.whatWeDo.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h4>{diagnose.whatYouReceive.heading}</h4>
+              <ul class="ticks" role="list">
+                {diagnose.whatYouReceive.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          </div>
+          <p class="note">{diagnose.credit}</p>
+        </div>
+      </section>
+
+      <section class="sheet" id="build" aria-labelledby="build-title">
+        <div class="sheet__inner">
+          <p class="sheet__kicker"><span class="sheet__n">02</span> <span class="eyebrow">{build.eyebrow}</span></p>
+          <h2 id="build-title">{build.title}</h2>
+          <span class="rule" data-reveal="rule" aria-hidden="true"></span>
+          <p class="lead">{build.lead}</p>
+          <dl class="facts">
+            {
+              build.facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          {
+            build.services.map((service) => (
+              <article class="service">
+                <h3>{service.name}</h3>
+                <p>{service.summary}</p>
+                <ul class="ticks" role="list">
+                  {service.points?.map((point) => <li>{point}</li>)}
+                </ul>
+              </article>
+            ))
+          }
+          <aside class="aside" aria-labelledby="principles-title">
+            <h3 id="principles-title">{build.principles.heading}</h3>
+            <p>{build.principles.lead}</p>
+            <ul class="ticks" role="list">
+              {build.principles.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="sheet" id="train" aria-labelledby="train-title">
+        <div class="sheet__inner">
+          <p class="sheet__kicker"><span class="sheet__n">03</span> <span class="eyebrow">{train.eyebrow}</span></p>
+          <h2 id="train-title">{train.title}</h2>
+          <p class="sheet__sub">{train.heading}</p>
+          <span class="rule" data-reveal="rule" aria-hidden="true"></span>
+          <p class="lead">{train.lead}</p>
+          <ol class="formats" role="list">
+            {
+              train.formats.map((format) => (
+                <li>
+                  <h3>{format.name}</h3>
+                  <p class="formats__meta">
+                    <span>{format.length}</span>
+                    <span>{format.audience}</span>
+                  </p>
+                  <p>{format.summary}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <h3 class="subhead">{train.fits.heading}</h3>
+          <p>{train.fits.lead}</p>
+          <dl class="fits">
+            {
+              train.fits.items.map((fit) => (
+                <div>
+                  <dt>{fit.name}</dt>
+                  <dd>{fit.summary}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="aside-action">
+            {train.action.summary}
+            <a class="text-link" href={train.action.href}>{train.action.label}</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="sheet" id="sustain" aria-labelledby="sustain-title">
+        <div class="sheet__inner">
+          <p class="sheet__kicker"><span class="sheet__n">04</span> <span class="eyebrow">{sustain.eyebrow}</span></p>
+          <h2 id="sustain-title">{sustain.title}</h2>
+          <span class="rule" data-reveal="rule" aria-hidden="true"></span>
+          <p class="lead">{sustain.lead}</p>
+          <dl class="facts">
+            {
+              sustain.facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          {
+            sustain.services.map((service) => (
+              <article class="service">
+                <h3>{service.name}</h3>
+                <p>{service.summary}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="sheet" id="approach" aria-labelledby="approach-title">
+        <div class="sheet__inner">
+          <p class="sheet__kicker"><span class="sheet__n">05</span> <span class="eyebrow">{approach.eyebrow}</span></p>
+          <h2 id="approach-title">{approach.title}</h2>
+          <p class="sheet__sub">{approach.heading}</p>
+          <span class="rule" data-reveal="rule" aria-hidden="true"></span>
+          <p class="lead">{approach.lead}</p>
+          <h3 class="subhead">{approach.commitments.heading}</h3>
+          <ol class="commitments" role="list">
+            {
+              approach.commitments.items.map((item) => (
+                <li>
+                  <span class="commitments__n">{item.n}</span>
+                  <h4>{item.name}</h4>
+                  <p>{item.summary}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <h3 class="subhead">{approach.terms.heading}</h3>
+          <ul class="ticks" role="list">
+            {approach.terms.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section class="sheet" id="partners" aria-labelledby="partners-title">
+        <div class="sheet__inner">
+          <p class="sheet__kicker"><span class="sheet__n">06</span> <span class="eyebrow">{partners.eyebrow}</span></p>
+          <h2 id="partners-title">{partners.title}</h2>
+          <p class="sheet__sub">{partners.heading}</p>
+          <span class="rule" data-reveal="rule" aria-hidden="true"></span>
+          <p class="lead">{partners.lead}</p>
+          <p class="prose">{partners.story}</p>
+          <ul class="people" role="list">
+            {
+              partners.people.map((person, i) => (
+                <li class="person" data-disclosure>
+                  <img
+                    src={person.photo.src}
+                    width={person.photo.width}
+                    height={person.photo.height}
+                    alt={person.photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="person__sheet">
+                    <h3>{person.displayName}</h3>
+                    <p class="person__role">{person.role}</p>
+                    <ul class="person__creds" role="list">
+                      {person.credentials.map((credential) => <li>{credential}</li>)}
+                    </ul>
+                    <button class="person__more" type="button" data-disclosure-button aria-expanded="true" aria-controls={`bio-${i}`}>
+                      <span>Biography</span>
+                      <span class="visually-hidden"> of {person.name}</span>
+                    </button>
+                  </div>
+                  <div class="disclosure__panel person__bio" id={`bio-${i}`}>
+                    <div class="disclosure__inner">
+                      <p class="prose">{person.bio}</p>
+                    </div>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="mouth" id="contact" aria-labelledby="contact-title" data-intro="late">
+      <div class="mouth__media">
+        <Bleed wide="bay-wide" tall="bay-tall" alt="Barataria, Landsat 8, 2 October 2020" />
+      </div>
+      <div class="mouth__inner">
+        <p class="sheet__kicker"><span class="sheet__n">07</span> <span class="eyebrow">{contact.eyebrow}</span></p>
+        <h2 id="contact-title">{contact.heading}</h2>
+        <span class="rule" data-reveal="rule" aria-hidden="true"></span>
+        <p class="lead">{contact.lead}</p>
+        <p class="eyebrow">{contact.response}</p>
+        <p class="credit">Landsat 8, Barataria, 2 October 2020</p>
+        <ContactForm />
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" data-intro="late">
+    <p class="foot__line">{footer.line}</p>
+    <p class="foot__credit">
+      Satellite images collected as public-domain NASA and USGS imagery on 2026-11-30: ASTER, 24 May 2001; Landsat, 1976; Wax Lake, 2014; Landsat 8, Barataria, 2 October 2020. A 1984 Wax Lake frame was withheld because its licence was not confirmed.
+    </p>
+    <p class="foot__meta">Design {design.n} of {designs.length} - {design.name}</p>
+    <div class="foot__links">
+      <FooterBasics />
+    </div>
+  </footer>
+</BaseLayout>
+
+<script>
+  import './script.ts';
+</script>

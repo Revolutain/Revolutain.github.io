@@ -1,0 +1,882 @@
+/*
+  Calling Card.
+  Two colours: an oxblood ground, stone line and type. Instrument Serif for anything read,
+  Geist Mono for anything small. One screen at rest; each section opens over it as a sheet.
+
+  Phone first: the mark, a two-column index (the stem, then the left and right strands), the
+  sentence, and the bottom edge. Once the mark is 30rem wide the names hang from the strands and
+  the sentence is set across the stem. From 60rem a panel is a side sheet and the card steps back
+  beside it.
+*/
+:root {
+  --ground: #6e1f2b;
+  --ink: #efeae3;
+  /* Stone at 75% over oxblood: 5.86:1 on the ground. */
+  --muted: #cfb7b5;
+  /* Stone at 35% over oxblood: hairlines only, never text or a control's edge. */
+  --line: #9b666b;
+  --accent: #efeae3;
+  --on-accent: #6e1f2b;
+  --focus: #efeae3;
+  --font-display: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-text: var(--font-mono);
+
+  --delta-color: var(--ink);
+  --delta-stroke: 2.2;
+  --delta-w: 52rem;
+  --delta-h: 60svh;
+  /* 01 to 07 above the names where they hang from the strands. */
+  --delta-number-display: block;
+  --wm-ink: var(--ink);
+  --wm-accent: var(--ink);
+  --wm-cap: 0.7rem;
+
+  /* The two voices. */
+  --small: 0.75rem;
+  --read: clamp(1.1875rem, 1.1875rem + 0.125 * var(--fluid), 1.3125rem);
+  --lead: clamp(1.375rem, 1.375rem + 0.375 * var(--fluid), 1.75rem);
+
+  /* How wide a panel is, and where it slides in from. */
+  --sheet-w: 100vw;
+  --sheet-from: 0 100%;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The small voice: Geist Mono, capitals, tracked. */
+.site-menu a,
+.menu-button,
+.edge,
+.eyebrow,
+.panel__index,
+.panel__close,
+.panel__step-way,
+.panel h4,
+.facts dt,
+.person__role,
+.response,
+.field label,
+.contact-form__submit,
+.go {
+  font-family: var(--font-mono);
+  font-size: var(--small);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Top edge ---------- */
+.site-header::after,
+.edge::before,
+.panel__bar::after {
+  content: '';
+  position: absolute;
+  left: var(--gutter-left);
+  right: var(--gutter-right);
+  border-top: 1px solid var(--line);
+}
+.site-header::after {
+  bottom: 0;
+}
+
+/* ---------- The card ---------- */
+.card {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: var(--space-s) var(--gutter-right) var(--space-m) var(--gutter-left);
+  /* The kit keeps an invisible slot under the mark for the intro's wordmark. It must not add
+     to the height of a page that is meant to be one screen. */
+  overflow: clip;
+}
+/*
+  The mark's own box, sized by the kit's rule for the delta, so the card can ask how wide the
+  mark is. Where the names hang from the strands they reach below the mark; the kit means to
+  leave room for them but its rule cannot match (the nav would have to query itself), so the room
+  is made here, as a margin: padding would move the names off the ends of the strands.
+*/
+.card__mark {
+  --_floor: 17.5rem;
+  position: relative;
+  width: min(100%, var(--delta-w), max(min(var(--_floor), 78svh * 440 / 433), var(--delta-h) * 440 / 433));
+  container: mark / inline-size;
+}
+@media (min-height: 36rem) {
+  .card__mark {
+    --_floor: 30.5rem;
+  }
+}
+.delta-nav {
+  width: 100%;
+  padding-bottom: 0;
+}
+
+/* The sentence. Under the index it is two centred lines, free to be wider than a small mark. */
+.card__line {
+  position: relative;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--gutter) - 1rem);
+  margin-top: var(--space-l);
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-align: center;
+}
+.card__line span {
+  display: block;
+}
+.it {
+  font-style: italic;
+}
+/* A phone on its side: one line. */
+@media (min-width: 40rem) and (max-height: 35.99rem) {
+  .card__line span {
+    display: inline;
+  }
+}
+
+/* The index under the mark: a numeral in mono, the name in serif. */
+.delta-labels a {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+.delta-label__n {
+  font-size: var(--small);
+  letter-spacing: 0.06em;
+}
+@container (max-width: 29.99rem) {
+  .delta-figure {
+    width: min(74%, 34svh);
+  }
+}
+/* Narrow: the stem first, then the three left strands beside the three right ones. */
+@container (min-width: 17rem) and (max-width: 29.99rem) {
+  .delta-labels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    column-gap: var(--space-m);
+  }
+  .delta-labels li:first-child {
+    grid-column: 1 / -1;
+  }
+  .delta-labels li:nth-child(4) a {
+    border-bottom: 1px solid var(--line);
+  }
+}
+/* Wide: the names hang from the seven ends, each under its numeral. */
+@container (min-width: 30rem) {
+  .delta-labels a,
+  .delta-labels li:last-child a {
+    padding-inline: 0;
+    font-size: clamp(1rem, 3.75cqi, 1.3125rem);
+  }
+}
+/* And the sentence is set across the bare upper stem, which divides it: roman to the left,
+   italic to the right, each flush to the line. */
+@container mark (min-width: 30rem) {
+  .delta-nav {
+    margin-bottom: 2.875rem;
+  }
+  .card__line {
+    position: absolute;
+    top: 13.5cqi;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: baseline;
+    column-gap: 1.1em;
+    max-width: none;
+    margin: 0;
+    font-size: min(5.6cqi, 4.1vw, 2.875rem);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .card__line span {
+    text-align: right;
+  }
+  .card__line .it {
+    text-align: left;
+  }
+}
+
+/* ---------- Bottom edge ---------- */
+/* Two corners of three lines each: the visitor's day, date, and time on the left, the practice
+   in three phrases on the right. The three controls sit between or beneath them. */
+.edge {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--space-m);
+  padding: 0.75rem var(--gutter-right) max(0.25rem, env(safe-area-inset-bottom, 0px)) var(--gutter-left);
+  letter-spacing: 0.06em;
+}
+.edge::before {
+  top: 0;
+}
+/* The slot is three lines tall before the script fills it, so nothing moves when it does. */
+.edge time {
+  display: block;
+  min-height: 4.5em;
+  font-variant-numeric: tabular-nums;
+}
+.edge time span,
+.edge__what li {
+  display: block;
+}
+html:not(.js) .edge__when {
+  display: none;
+}
+.edge__what {
+  grid-column: 2;
+  text-align: right;
+}
+.edge__links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  margin-top: 0.125rem;
+}
+.edge :is(.lab-link, .intro-replay, .motion-toggle) {
+  font-size: var(--small);
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-decoration: none;
+}
+.edge :is(.lab-link, .intro-replay, .motion-toggle):focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+@media (hover: hover) {
+  .edge :is(.lab-link, .intro-replay, .motion-toggle):hover,
+  .site-menu a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.4em;
+  }
+}
+
+/* ---------- A section, as it reads down the page without script ---------- */
+.panel {
+  --pad: var(--gutter);
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 0 var(--gutter-right) var(--space-3xl) var(--gutter-left);
+  font-family: var(--font-display);
+  font-size: var(--read);
+  line-height: 1.4;
+}
+.panel__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--header-h);
+  margin-inline: calc(var(--gutter-left) * -1) calc(var(--gutter-right) * -1);
+  padding-inline: var(--gutter-left) var(--gutter-right);
+}
+.panel__bar::after {
+  top: 0;
+}
+.panel__index {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.panel__close {
+  position: relative;
+  display: none;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-right: -0.25rem;
+  padding: 0 1.75rem 0 0.5rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+/* The cross: two hairlines. */
+.panel__close::before,
+.panel__close::after {
+  content: '';
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  width: 0.875rem;
+  border-top: 1px solid currentColor;
+  rotate: 45deg;
+}
+.panel__close::after {
+  rotate: -45deg;
+}
+
+.panel__page > * + * {
+  margin-top: var(--space-l);
+}
+.panel__head {
+  padding-top: var(--space-xl);
+}
+.eyebrow {
+  color: var(--muted);
+}
+.panel h2 {
+  margin-top: var(--space-xs);
+  margin-left: -0.04em;
+  font-size: max(3.25rem, var(--step-6));
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.panel__sub {
+  margin-top: var(--space-s);
+  font-size: var(--step-2);
+  font-style: italic;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.lead {
+  font-size: var(--lead);
+  line-height: 1.24;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+.panel p {
+  text-wrap: pretty;
+}
+.panel h3 {
+  font-size: var(--step-2);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.panel h4 {
+  color: var(--muted);
+}
+
+.block {
+  padding-top: var(--space-m);
+}
+.block > * + * {
+  margin-top: var(--space-s);
+}
+.block > h3 + p {
+  margin-top: var(--space-xs);
+}
+
+/* Label and value: the label in mono, the value in serif. */
+.facts {
+  border-top: 1px solid var(--line);
+}
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 1.5rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  flex: 0 0 10.5rem;
+  color: var(--muted);
+}
+.facts dd {
+  flex: 1 1 14rem;
+}
+
+/* Numbered lines. The numerals are the engraver's, not the reader's: the list is unordered. */
+.items {
+  counter-reset: item;
+  border-bottom: 1px solid var(--line);
+}
+.items li {
+  position: relative;
+  padding: 0.6rem 0 0.6rem 2.5rem;
+  border-top: 1px solid var(--line);
+  counter-increment: item;
+}
+.items li::before {
+  content: counter(item, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--small);
+  line-height: calc(var(--read) * 1.4);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.pair {
+  display: grid;
+  gap: var(--space-l);
+}
+.pair h4 {
+  margin-bottom: var(--space-xs);
+}
+
+.formats {
+  border-bottom: 1px solid var(--line);
+}
+.formats li {
+  padding: var(--space-m) 0;
+  border-top: 1px solid var(--line);
+}
+.formats h3 {
+  font-size: var(--lead);
+}
+.formats__meta,
+.person__creds,
+.small-print {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.formats__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin: 0.375rem 0 0.625rem;
+}
+.formats__meta span + span::before {
+  content: '/';
+  margin-right: 0.75rem;
+}
+
+.commitments {
+  border-bottom: 1px solid var(--line);
+}
+.commitments li {
+  position: relative;
+  padding: var(--space-s) 0 var(--space-s) 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.commitments__n {
+  position: absolute;
+  left: 0;
+  top: var(--space-s);
+  font-family: var(--font-mono);
+  font-size: var(--small);
+  line-height: calc(var(--lead) * 1.2);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.commitments h4 {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--lead);
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  text-transform: none;
+}
+
+.go,
+.contact-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+.go {
+  margin-top: var(--space-m);
+}
+.contact-form__submit {
+  justify-self: start;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .go:hover {
+    background: var(--ink);
+    color: var(--ground);
+  }
+  .contact-form__submit:hover {
+    background: none;
+    color: var(--ink);
+  }
+}
+
+/* Partners: an engraved portrait in the card's two colours, then the biography. */
+.people li.person {
+  padding: var(--space-l) 0;
+  border-top: 1px solid var(--line);
+}
+.person > * + * {
+  margin-top: var(--space-m);
+}
+.person__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-s) var(--space-m);
+}
+.person__id {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.person h3 {
+  font-size: var(--step-2);
+}
+.person__role {
+  margin-top: 0.375rem;
+  color: var(--muted);
+}
+.portrait {
+  position: relative;
+  flex: none;
+  width: 6rem;
+  isolation: isolate;
+  background: var(--ground);
+  outline: 1px solid var(--line);
+  outline-offset: 3px;
+}
+.portrait img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.08);
+  mix-blend-mode: screen;
+}
+.portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  mix-blend-mode: multiply;
+}
+.person__creds li + li {
+  margin-top: 0.125rem;
+}
+
+/* Contact: written on the card. Stone underlines, serif entries. */
+.response {
+  color: var(--muted);
+}
+.contact-form {
+  display: grid;
+  gap: var(--space-l) var(--space-m);
+  margin-top: var(--space-xl);
+}
+.field label {
+  display: block;
+  color: var(--muted);
+}
+.field input,
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  /* 16 px or more, so iOS does not zoom the page when a field takes focus. */
+  font-size: max(1rem, var(--lead));
+  line-height: 2rem;
+}
+.field select {
+  appearance: none;
+  padding-right: 2rem;
+  /* A small stone triangle, drawn from two gradients. */
+  background:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%) right 0.5rem top 55% / 0.4rem 0.4rem no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right 0.1rem top 55% / 0.4rem 0.4rem no-repeat;
+  cursor: pointer;
+}
+.field option {
+  background: var(--ground);
+  color: var(--ink);
+}
+/* The message is written on ruled lines, one hairline per line of text. */
+.field textarea {
+  min-height: 8.0625rem;
+  padding: 0;
+  background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--line) calc(2rem - 1px) 2rem) local;
+  resize: vertical;
+}
+/* An error is said three ways: a heavier rule, a tab that reads "Error", and the message. */
+.field [aria-invalid='true'] {
+  border-bottom-width: 3px;
+}
+.field__error {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin-top: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.field__error::before {
+  content: 'Error';
+  flex: none;
+  padding: 0.0625rem 0.375rem;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: var(--small);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.contact-form__note {
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--ink);
+  font-style: italic;
+}
+.contact-form__note:empty {
+  display: none;
+}
+.small-print {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--line);
+}
+
+/* Previous and next. */
+.panel__step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-m);
+  margin-top: var(--space-2xl);
+  border-top: 1px solid var(--ink);
+}
+.panel__step a {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  padding: var(--space-s) 0;
+  text-decoration: none;
+}
+.panel__next {
+  grid-column: 2;
+  justify-items: end;
+  text-align: right;
+}
+.panel__step-way {
+  color: var(--muted);
+}
+.panel__step-name {
+  font-size: var(--step-2);
+  line-height: 1.1;
+}
+@media (hover: hover) {
+  .panel__step a:hover .panel__step-name {
+    font-style: italic;
+  }
+}
+.panel__step a:focus-visible .panel__step-name {
+  font-style: italic;
+}
+
+/* ---------- With script: one screen, and each section a sheet over it ---------- */
+html.panels main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+html.panels .card {
+  flex: 1;
+  min-height: 0;
+}
+html.panels .panel {
+  display: none;
+}
+html.panels .panel__close {
+  display: inline-flex;
+}
+html.panels .panel[data-open] {
+  --pad: clamp(1.25rem, 6vw, 3.5rem);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0 max(var(--pad), env(safe-area-inset-right, 0px)) max(var(--space-xl), env(safe-area-inset-bottom, 0px))
+    max(var(--pad), env(safe-area-inset-left, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ground);
+}
+html.panels .panel[data-open='out'] {
+  pointer-events: none;
+}
+html.panels .panel[data-open] .panel__bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-inline: calc(var(--pad) * -1);
+  padding: env(safe-area-inset-top, 0px) var(--pad) 0;
+  background: var(--ground);
+}
+html.panels .panel[data-open] .panel__bar::after {
+  top: auto;
+  bottom: 0;
+  left: var(--pad);
+  right: var(--pad);
+}
+html.panels .panel[data-open] .panel__page {
+  max-width: 39rem;
+  margin-inline: auto;
+}
+/* While a panel is open the page behind does not scroll, and the card steps back. */
+html[data-panel] {
+  overflow: hidden;
+}
+html[data-panel] :is(.site-header, .card, .edge) {
+  opacity: 0.3;
+}
+
+html.motion-ok :is(.site-header, .card, .edge) {
+  transition: opacity 0.45s ease;
+}
+html.motion-ok .card__mark {
+  transition:
+    translate 0.55s var(--ease-out),
+    scale 0.55s var(--ease-out);
+}
+html.motion-ok .panel[data-open='slide'] {
+  animation: sheet-in 0.55s var(--ease-out) both;
+}
+html.motion-ok .panel[data-open='out'] {
+  animation: sheet-out 0.32s cubic-bezier(0.5, 0, 0.85, 0.5) both;
+}
+html.motion-ok .panel[data-open='slide'] .panel__page {
+  animation: page-in 0.5s 0.16s var(--ease-out) both;
+}
+html.motion-ok .panel[data-open='step'] .panel__page {
+  animation: page-in 0.45s var(--ease-out) both;
+}
+@keyframes sheet-in {
+  from {
+    translate: var(--sheet-from);
+  }
+}
+@keyframes sheet-out {
+  to {
+    translate: var(--sheet-from);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+/* ---------- More room ---------- */
+@media (min-width: 36rem) {
+  .edge__links {
+    justify-content: center;
+    gap: 0 2rem;
+  }
+  .contact-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .field,
+  .contact-form__note,
+  .contact-form__submit {
+    grid-column: 1 / -1;
+  }
+  .field--half {
+    grid-column: auto;
+  }
+  .items--short {
+    columns: 2;
+    column-gap: var(--space-l);
+  }
+  .items--short li {
+    break-inside: avoid;
+  }
+}
+
+/* Room for the controls between the two corners. */
+@media (min-width: 56rem) {
+  .edge {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    padding-block: 0.625rem max(0.625rem, env(safe-area-inset-bottom, 0px));
+  }
+  .edge__links {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  .edge__what {
+    grid-column: 3;
+  }
+}
+
+@media (min-width: 60rem) {
+  :root {
+    --sheet-w: min(100vw, clamp(34rem, 50vw, 46rem));
+    --sheet-from: 100% 0;
+  }
+  html.panels .panel[data-open] {
+    left: auto;
+    width: var(--sheet-w);
+    border-left: 1px solid var(--ink);
+  }
+  /* The card keeps its place in the room that is left: centred there, a little smaller. */
+  html[data-panel] .card__mark {
+    translate: calc(var(--sheet-w) / -2) 0;
+    scale: 0.88;
+  }
+}
+
+/* A wide screen that is not tall, as most laptops are once the browser has taken its share:
+   the margins tighten, and on the shortest each corner is set on one line. */
+@media (min-width: 60rem) and (max-height: 46rem) {
+  .card {
+    padding-block: var(--space-2xs);
+  }
+}
+@media (min-width: 75rem) and (max-height: 42rem) {
+  .edge {
+    padding-block: 0;
+  }
+  .edge time {
+    min-height: 0;
+  }
+  .edge time span,
+  .edge__what li {
+    display: inline;
+  }
+  .edge time span + span::before,
+  .edge__what li + li::before {
+    content: '\00b7';
+    margin-inline: 0.6em;
+  }
+  /* The spans of the date are already a word space apart. */
+  .edge time span + span::before {
+    margin-left: 0;
+  }
+}

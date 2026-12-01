@@ -1,0 +1,22 @@
+---
+// A tidy definition list: a small capital label over each value.
+import type { Fact } from '../../content/site';
+
+interface Props {
+  facts: readonly Fact[];
+  class?: string;
+}
+
+const { facts, class: className } = Astro.props;
+---
+
+<dl class:list={['facts', className]}>
+  {
+    facts.map((fact) => (
+      <div>
+        <dt>{fact.label}</dt>
+        <dd>{fact.value}</dd>
+      </div>
+    ))
+  }
+</dl>

@@ -1,0 +1,21 @@
+---
+// The three plain facts of a stage, ruled like the back page of a watch's papers.
+import type { Fact } from '../../content/site';
+
+interface Props {
+  facts: readonly Fact[];
+}
+
+const { facts } = Astro.props;
+---
+
+<dl class="ledger">
+  {
+    facts.map((fact) => (
+      <div>
+        <dt>{fact.label}</dt>
+        <dd>{fact.value}</dd>
+      </div>
+    ))
+  }
+</dl>
